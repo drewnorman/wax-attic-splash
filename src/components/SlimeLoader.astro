@@ -14,14 +14,16 @@
           type="fractalNoise"
           baseFrequency=".12 .2"
           numOctaves="3"
-          result="grain"></feTurbulence>
+          result="grain"
+        ></feTurbulence>
         <feDisplacementMap
           in="SourceGraphic"
           in2="grain"
           scale="6"
           xChannelSelector="R"
           yChannelSelector="G"
-          result="torn"></feDisplacementMap>
+          result="torn"
+        ></feDisplacementMap>
         <feColorMatrix
           in="grain"
           values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.05"
@@ -55,16 +57,20 @@
             font-size="195"
             stroke-width="8"
             textLength="350"
-            lengthAdjust="spacingAndGlyphs">WAX</text
+            lengthAdjust="spacingAndGlyphs"
           >
+            WAX
+          </text>
           <text
             x="200"
             y="276"
             font-size="144"
             stroke-width="6"
             textLength="360"
-            lengthAdjust="spacingAndGlyphs">ATTIC</text
+            lengthAdjust="spacingAndGlyphs"
           >
+            ATTIC
+          </text>
         </g>
         <!-- Runs left behind by the wet print. -->
         <path
@@ -96,14 +102,15 @@
         C279 334 312 335 322 340 L360 344 Q338 350 299 347
         C284 353 250 345 232 351 L175 352 Q133 348 104 351 Z"
       ></path>
-      <path
-        d="M60 353 L84 351 L74 355 Z M234 356 L314 352 L273 357 Z M20 344 L42 343 L34 347 Z M365 348 L383 346 L377 350 Z M114 355 l23 -1 -6 3 Z M79 339 l-7 -3 11 1 Z M294 332 l6 -4 3 5 Z"
-      ></path>
+      <path d="M60 353 L84 351 L74 355 Z M234 356 L314 352 L273 357 Z M20 344 L42 343 L34 347 Z M365 348 L383 346 L377 350 Z M114 355 l23 -1 -6 3 Z M79 339 l-7 -3 11 1 Z M294 332 l6 -4 3 5 Z"></path>
     </g>
-    <path class="slime__drop" d="M137 309 Q128 331 137 331 Q144 331 137 309"
+    <path
+      class="slime__drop"
+      d="M137 309 Q128 331 137 331 Q144 331 137 309"
     ></path>
     <path
       class="slime__drop slime__drop--late"
-      d="M330 301 Q322 321 330 321 Q337 321 330 301"></path>
+      d="M330 301 Q322 321 330 321 Q337 321 330 301"
+    ></path>
   </svg>
 </div>

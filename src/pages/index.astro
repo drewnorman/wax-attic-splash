@@ -35,7 +35,8 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
             muted
             loop
             playsinline
-            preload="none"></video>
+            preload="none"
+          ></video>
           <video
             class="skull-strip skull-strip--bottom ambient-video"
             data-src={skullBannerUrl}
@@ -43,17 +44,24 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
             muted
             loop
             playsinline
-            preload="none"></video>
+            preload="none"
+          ></video>
           <div class="warning-ring">
             ETERNAL · DARKNESS · ETERNAL · DARKNESS ·
           </div>
         </div>
         <div class="motif-scene motif-scene--attic">
           <div class="attic-portal">
-            <span></span><span></span><span></span>
+            <span></span>
+            <span></span>
+            <span></span>
           </div>
           <div class="attic-mold"></div>
-          <div class="attic-mark">A WAX ATTIC<br />ORIGINAL</div>
+          <div class="attic-mark">
+            A WAX ATTIC
+            <br />
+            ORIGINAL
+          </div>
         </div>
       </div>
       <div class="backdrop__grain"></div>
@@ -88,11 +96,9 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
         data-burn-target="ticker"
       >
         <div class="edge-tape__track">
-          {
-            Array.from({ length: 3 }, () => (
-              <span>WAX ATTIC · WAX ATTIC · WAX ATTIC ·</span>
-            ))
-          }
+          {Array.from({ length: 3 }, () => (
+            <span>WAX ATTIC · WAX ATTIC · WAX ATTIC ·</span>
+          ))}
         </div>
       </div>
     </div>
@@ -107,12 +113,15 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
           class="shop-link__heat"
           width="96"
           height="32"
-          aria-hidden="true"></canvas>
+          aria-hidden="true"
+        ></canvas>
         <span class="shop-link__words">
           <span class="shop-link__text">shop now</span>
           <ShopLettering />
         </span>
-        <span class="shop-link__arrow" aria-hidden="true">&gt;</span>
+        <span class="shop-link__arrow" aria-hidden="true">
+          &gt;
+        </span>
       </span>
     </a>
 
@@ -123,7 +132,9 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
           data-burn-target="sigils"
           aria-hidden="true"
         >
-          {stageGlyphs.map((glyph) => <span>{glyph}</span>)}
+          {stageGlyphs.map((glyph) => (
+            <span>{glyph}</span>
+          ))}
         </p>
         <nav
           class="progress observer-ignore"
@@ -136,22 +147,26 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
             type="button"
             data-target="0"
             aria-label="Introduction"
-            aria-current="step"></button>
+            aria-current="step"
+          ></button>
           <button
             class="progress__mark"
             type="button"
             data-target="1"
-            aria-label="One of One"></button>
+            aria-label="One of One"
+          ></button>
           <button
             class="progress__mark"
             type="button"
             data-target="2"
-            aria-label="Hand-mutated"></button>
+            aria-label="Hand-mutated"
+          ></button>
           <button
             class="progress__mark"
             type="button"
             data-target="3"
-            aria-label="Made in a Wax Attic"></button>
+            aria-label="Made in a Wax Attic"
+          ></button>
         </nav>
       </div>
 
@@ -160,19 +175,23 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
         data-index="0"
         aria-labelledby="chapter-0-title"
       >
-        <h1 id="chapter-0-title" class="visually-hidden">Wax Attic</h1>
+        <h1 id="chapter-0-title" class="visually-hidden">
+          Wax Attic
+        </h1>
         <button
           class="scroll-cue observer-ignore burn-reactive"
           id="scrollCue"
           type="button"
           data-burn-target="title"
         >
-          <span class="scroll-cue__copy scroll-cue__copy--non-touch"
-            >scroll to mutate · drag to burn</span
-          >
-          <span class="scroll-cue__copy scroll-cue__copy--touch"
-            >swipe up/down to mutate<br />hold + drag to burn</span
-          >
+          <span class="scroll-cue__copy scroll-cue__copy--non-touch">
+            scroll to mutate · drag to burn
+          </span>
+          <span class="scroll-cue__copy scroll-cue__copy--touch">
+            swipe up/down to mutate
+            <br />
+            hold + drag to burn
+          </span>
         </button>
       </section>
 
@@ -202,7 +221,9 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
             class="burn-reactive"
             data-burn-target="title"
           >
-            hand-<br />mutated
+            hand-
+            <br />
+            mutated
           </h2>
         </div>
       </section>
@@ -220,7 +241,8 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
             class="burn-reactive"
             data-burn-target="title"
           >
-            made in a<br />wax attic
+            made in a<br />
+            wax attic
           </h2>
         </div>
       </section>
@@ -228,7 +250,9 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
 
     <SlimeLoader />
 
-    <div class="burn-cursor" aria-hidden="true"><span></span></div>
+    <div class="burn-cursor" aria-hidden="true">
+      <span></span>
+    </div>
   </main>
 </BaseLayout>
 
