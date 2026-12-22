@@ -323,8 +323,8 @@
 #experience .shop-link {
   position: absolute;
   z-index: 21;
+  top: var(--shop-top);
   right: max(clamp(1.35rem, 5vw, 4.5rem), env(safe-area-inset-right));
-  bottom: max(clamp(1.35rem, 5vw, 4.5rem), env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   justify-content: center;

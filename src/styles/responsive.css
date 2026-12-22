@@ -6,9 +6,7 @@
   }
 
   #experience .shop-link {
-    top: var(--shop-top);
     right: var(--shop-right);
-    bottom: auto;
     width: var(--shop-width);
     min-height: 44px;
     padding: 0;

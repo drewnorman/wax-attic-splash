@@ -1,4 +1,6 @@
 #experience {
+  --shop-top: max(clamp(1.35rem, 4vh, 3rem), env(safe-area-inset-top));
+
   position: fixed;
   inset: 0;
   isolation: isolate;
