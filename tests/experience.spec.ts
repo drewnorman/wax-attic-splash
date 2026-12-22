@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const shopURL = 'https://waxattic.com/';
+const shop = (page: Page) =>
+  page.getByRole('link', { name: 'shop now', exact: true });
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://waxattic.com/**', (route) =>
+    route.fulfill({ body: 'Shop' }),
+  );
+});
+
+test.afterEach(async ({ page }) => {
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+async function expectChapter(page: Page, index: number) {
+  // The incoming and outgoing chapters overlap until the timeline completes.
+  await expect(
+    page.locator('.progress__mark[aria-current="step"]'),
+  ).toHaveAttribute('data-target', String(index));
+  await expect(page.locator('.chapter.is-active')).toHaveAttribute(
+    'data-index',
+    String(index),
+  );
+  await expect(shop(page)).toHaveAttribute('href', shopURL);
+  await expect(shop(page)).toBeInViewport({ ratio: 1 });
+}
+
+async function start(page: Page) {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('main')).toContainClass('is-introduced');
+  await expect(page.locator('#loadingOverlay')).toBeHidden();
+  await expectChapter(page, 0);
+}
+
+test('WebGL loads and the shop stays available through every chapter', async ({
+  page,
+}) => {
+  await start(page);
+  await expect(page.locator('main')).not.toContainClass('is-fallback');
+  await expect(page.locator('#scene')).toBeVisible();
+
+  for (const index of [1, 2, 3]) {
+    await page.keyboard.press('ArrowDown');
+    await expectChapter(page, index);
+  }
+
+  await page.getByRole('button', { name: 'One of One' }).click();
+  await expectChapter(page, 1);
+  await page.getByRole('button', { name: 'Introduction' }).click();
+  await expectChapter(page, 0);
+});
+
+test('dragging across the tape burns it without following the shop link', async ({
+  page,
+}) => {
+  await start(page);
+  const link = shop(page);
+  const { x, y } = await link.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left, y: rect.top + rect.height / 2 };
+  });
+  await page.mouse.move(x - 40, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 35, y);
+  await expect(link).toContainClass('is-burn-hit');
+  await page.mouse.up();
+  await expect(link).not.toContainClass('is-burn-hit');
+  await expect(page).toHaveURL('/');
+
+  await link.hover();
+  await expect(link.locator('.shop-link__slime')).toHaveCSS('opacity', '1');
+  await link.click();
+  await expect(page).toHaveURL(shopURL);
+});
+
+test.describe('touch with reduced motion', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce',
+  });
+
+  test('a swipe navigates, a hold burns, and a tap shops', async ({ page }) => {
+    await start(page);
+    const root = page.locator('main');
+    await expect
+      .poll(() =>
+        shop(page).evaluate((el) => el.getAnimations({ subtree: true }).length),
+      )
+      .toBe(0);
+    const session = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y = 0) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: 185, y }],
+      });
+
+    await touch('touchStart', 600);
+    await touch('touchMove', 550);
+    await touch('touchMove', 440);
+    await touch('touchMove', 340);
+    await touch('touchEnd');
+    await expectChapter(page, 1);
+
+    await touch('touchStart', 600);
+    await expect(root).toContainClass('is-burning');
+    await touch('touchMove', 340);
+    await touch('touchEnd');
+    await expect(root).not.toContainClass('is-burning');
+    await expectChapter(page, 1);
+    await shop(page).tap();
+    await expect(page).toHaveURL(shopURL);
+  });
+});
+
+test('the text fallback keeps navigation and the shop available without WebGL', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const canvas = HTMLCanvasElement.prototype;
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Reflect.apply supplies the original canvas receiver.
+    canvas.getContext = new Proxy(canvas.getContext, {
+      apply(target, element, args): unknown {
+        return String(args[0]).startsWith('webgl')
+          ? null
+          : Reflect.apply(target, element, args);
+      },
+    });
+  });
+  await start(page);
+  await expect(page.locator('main')).toContainClass('is-fallback');
+  await page.getByRole('button', { name: /scroll to mutate/ }).click();
+  await expectChapter(page, 1);
+});

@@ -16,7 +16,12 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/**/*.ts', 'astro.config.ts'],
+    files: [
+      'src/**/*.ts',
+      'tests/**/*.ts',
+      'astro.config.ts',
+      'playwright.config.ts',
+    ],
     extends: [...tseslint.configs.recommendedTypeChecked],
     languageOptions: {
       parserOptions: {

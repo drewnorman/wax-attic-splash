@@ -48,10 +48,25 @@ stay on plain HTTP locally.
 - `yarn format` formats supported source and configuration files and fixes CSS
   lint issues where possible.
 - `yarn test` runs the complete lint and production-build gate.
+- `yarn test:e2e` builds the site and runs the Chromium regression suite.
 - `yarn preview` serves the built site locally.
 - `yarn podman:dev` starts the Podman Compose local dev service.
 - `yarn firebase:preview` deploys a temporary channel on the staging Hosting site.
 - `yarn firebase:deploy` deploys the production Hosting site.
+
+## Browser checks
+
+Run `yarn playwright install chromium` once, then `yarn test:e2e`. On NixOS
+you can use an installed Chromium instead of downloading a browser.
+
+```sh
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v chromium)" yarn test:e2e
+```
+
+Playwright serves the production build at `http://127.0.0.1:4381` for the
+duration of the tests. The development server can stay running. Shop visits
+are intercepted locally. To rerun tests against the existing build, use
+`yarn playwright test` with the same browser environment.
 
 ## Commit messages
 
