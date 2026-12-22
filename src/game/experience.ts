@@ -4,6 +4,7 @@ import createBootLoader from './loader';
 import { CHAPTERS } from './state';
 import type { Point, TouchOrigin } from './state';
 import { createOverlayParticles, createBurnLayer } from './canvas-effects';
+import { SHOP_BURN_MS } from './shop-burn';
 import { createRenderer } from './renderer';
 import { createChapterAssetLoader } from './chapter-assets';
 import { QUALITY_TIERS, selectInitialQuality } from './quality';
@@ -135,6 +136,7 @@ const createExperience = async () => {
   };
 
   const clearBurnHits = () => {
+    burnController.shopBurn?.clear();
     burnReleaseTimers.forEach((timer) => window.clearTimeout(timer));
     burnReleaseTimers.clear();
     burnReactive.forEach((element) => element.classList.remove('is-burn-hit'));
@@ -393,15 +395,26 @@ const createExperience = async () => {
         clientY > rect.bottom
       )
         return;
+      const isShop = element.dataset.burnTarget === 'shop';
+      if (isShop && !reducedMotion)
+        burnController.shopBurn?.add(
+          (clientX - rect.left) / rect.width,
+          (clientY - rect.top) / rect.height,
+          pressure,
+        );
       element.classList.add('is-burn-hit');
       const existing = burnReleaseTimers.get(element);
       if (existing) window.clearTimeout(existing);
       burnReleaseTimers.set(
         element,
-        window.setTimeout(() => {
-          element.classList.remove('is-burn-hit');
-          burnReleaseTimers.delete(element);
-        }, 620),
+        window.setTimeout(
+          () => {
+            element.classList.remove('is-burn-hit');
+            if (isShop) burnController.shopBurn?.clear();
+            burnReleaseTimers.delete(element);
+          },
+          isShop && !reducedMotion ? SHOP_BURN_MS : 620,
+        ),
       );
     });
   };

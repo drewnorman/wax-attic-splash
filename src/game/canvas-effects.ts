@@ -7,6 +7,7 @@ import type {
 } from './state';
 import type { QualityTier } from './quality';
 import { QUALITY_TIERS } from './quality';
+import { createShopBurn } from './shop-burn';
 
 export const createOverlayParticles = (
   canvas: Element | null,
@@ -167,6 +168,7 @@ export const createBurnLayer = (
       destroy: () => {},
     };
   const stamps: BurnStamp[] = [];
+  const shopBurn = createShopBurn(root.querySelector('.shop-link__heat'));
   const smoke: SmokeParticle[] = [];
   let width = 1;
   let height = 1;
@@ -250,6 +252,7 @@ export const createBurnLayer = (
   };
 
   const redrawScars = (now = performance.now()) => {
+    shopBurn?.render(now);
     scarContext.clearRect(0, 0, width, height);
     for (let index = stamps.length - 1; index >= 0; index -= 1) {
       const age = now - stamps[index].createdAt;
@@ -350,6 +353,7 @@ export const createBurnLayer = (
   return {
     resize,
     add,
+    shopBurn,
     start: schedule,
     pause: () => {
       if (frameId) window.cancelAnimationFrame(frameId);
@@ -361,7 +365,10 @@ export const createBurnLayer = (
     },
     setReducedMotion: (active: boolean) => {
       reducedMotion = active;
-      if (active) smoke.splice(0);
+      if (active) {
+        shopBurn?.clear();
+        smoke.splice(0);
+      }
       schedule();
     },
     destroy: () => window.cancelAnimationFrame(frameId),
