@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL,
     viewport: { width: 960, height: 600 },
+    // Keep the CSS viewport intact while reducing SwiftShader's pixel workload.
+    deviceScaleFactor: 0.75,
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
       args: ['--enable-unsafe-swiftshader'],

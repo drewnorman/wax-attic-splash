@@ -15,10 +15,15 @@ test.afterEach(async ({ page }) => {
 });
 
 async function expectChapter(page: Page, index: number) {
-  // The incoming and outgoing chapters overlap until the timeline completes.
+  // Navigation updates the scene immediately. The progress mark follows the
+  // timeline, which can take longer on a software GPU during the finale.
+  await expect(page.locator('main')).toHaveAttribute(
+    'data-chapter',
+    String(index),
+  );
   await expect(
     page.locator('.progress__mark[aria-current="step"]'),
-  ).toHaveAttribute('data-target', String(index));
+  ).toHaveAttribute('data-target', String(index), { timeout: 30_000 });
   await expect(page.locator('.chapter.is-active')).toHaveAttribute(
     'data-index',
     String(index),
@@ -78,6 +83,7 @@ test('dragging across the tape burns it without following the shop link', async 
 test.describe('touch with reduced motion', () => {
   test.use({
     viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
     hasTouch: true,
     isMobile: true,
     reducedMotion: 'reduce',
