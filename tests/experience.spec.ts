@@ -80,6 +80,27 @@ test('dragging across the tape burns it without following the shop link', async 
   await expect(page).toHaveURL(shopURL);
 });
 
+test('dragging the scroll cue burns without advancing or swallowing the next click', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  const cue = page.locator('#scrollCue');
+  const { x, y } = await cue.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 15, y);
+  await expect(page.locator('main')).toContainClass('is-burning');
+  await page.mouse.up();
+  await expect(page.locator('main')).not.toContainClass('is-burning');
+  await expectChapter(page, 0);
+  await cue.click();
+  await expectChapter(page, 1);
+});
+
 test.describe('touch with reduced motion', () => {
   test.use({
     viewport: { width: 390, height: 844 },
@@ -98,10 +119,14 @@ test.describe('touch with reduced motion', () => {
       )
       .toBe(0);
     const session = await page.context().newCDPSession(page);
-    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y = 0) =>
+    const touch = (
+      type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+      y = 0,
+    ) =>
       session.send('Input.dispatchTouchEvent', {
         type,
-        touchPoints: type === 'touchEnd' ? [] : [{ x: 185, y }],
+        touchPoints:
+          type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x: 185, y }],
       });
 
     await touch('touchStart', 600);
@@ -117,6 +142,10 @@ test.describe('touch with reduced motion', () => {
     await touch('touchEnd');
     await expect(root).not.toContainClass('is-burning');
     await expectChapter(page, 1);
+    await touch('touchStart', 600);
+    await expect(root).toContainClass('is-burning');
+    await touch('touchCancel');
+    await expect(root).not.toContainClass('is-burning');
     await shop(page).tap();
     await expect(page).toHaveURL(shopURL);
   });
