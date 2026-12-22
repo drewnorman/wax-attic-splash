@@ -1,4 +1,5 @@
 ---
+import ShopLettering from '../components/ShopLettering.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import skullBannerUrl from '../assets/media/skull-banner.mp4?url';
 
@@ -100,7 +101,13 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
       data-burn-target="shop"
       href="https://waxattic.com/"
     >
-      shop now <span aria-hidden="true">&gt;</span>
+      <span class="shop-link__tape">
+        <span class="shop-link__words">
+          <span class="shop-link__text">shop now</span>
+          <ShopLettering />
+        </span>
+        <span class="shop-link__arrow" aria-hidden="true">&gt;</span>
+      </span>
     </a>
 
     <div class="story" aria-live="polite">

@@ -616,7 +616,7 @@
 
 .attic-mark {
   position: absolute;
-  top: max(13%, var(--shop-top) + 4rem);
+  top: max(13%, var(--shop-top) + var(--shop-height) + 1.5rem);
   right: 5%;
   color: rgb(208 126 255 / 34%);
   font-size: clamp(0.75rem, 1.7vw, 1.7rem);

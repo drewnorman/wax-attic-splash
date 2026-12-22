@@ -2,19 +2,14 @@
   #experience {
     --shop-top: max(0.5rem, env(safe-area-inset-top));
     --shop-right: max(0.85rem, env(safe-area-inset-right));
-    --shop-width: 6.25rem;
   }
 
   #experience .shop-link {
     right: var(--shop-right);
-    width: var(--shop-width);
-    min-height: 44px;
-    padding: 0;
-    font-size: 0.95rem;
   }
 
   .attic-mark {
-    top: max(10%, var(--shop-top) + 3rem);
+    top: max(10%, var(--shop-top) + var(--shop-height) + 0.8rem);
   }
 }
 
@@ -71,8 +66,8 @@
   }
 
   .edge-tape--left {
-    top: calc(var(--shop-top) + 10px);
-    right: calc(var(--shop-right) + var(--shop-width) + 0.3rem);
+    top: calc(var(--shop-top) + var(--shop-height) / 2 - 12px);
+    right: calc(var(--shop-right) + var(--shop-width) + 0.5rem);
     left: -1.25rem;
     transform: none;
   }

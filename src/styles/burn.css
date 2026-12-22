@@ -126,7 +126,10 @@
   animation-direction: reverse;
 }
 
-.shop-link.is-burn-hit::before {
+.shop-link.is-burn-hit .shop-link__tape {
+  --tape-face: transparent;
+
+  color: var(--color-black);
   background: linear-gradient(90deg, #ff651e, #ffad20, #fff578);
 }
 

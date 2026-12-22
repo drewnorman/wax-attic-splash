@@ -1,5 +1,8 @@
 #experience {
   --shop-top: max(clamp(1.35rem, 4vh, 3rem), env(safe-area-inset-top));
+  --shop-font-size: clamp(0.95rem, 0.66rem + 1.45vw, 1.95rem);
+  --shop-width: calc(var(--shop-font-size) * 6.6);
+  --shop-height: max(44px, var(--shop-font-size) * 2.15);
 
   position: fixed;
   inset: 0;
