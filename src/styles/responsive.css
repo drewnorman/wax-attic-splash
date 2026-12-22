@@ -197,19 +197,6 @@
     animation: none;
   }
 
-  .boot-panel {
-    animation: none;
-    background-image: none;
-  }
-
-  .boot-panel::after {
-    display: none;
-  }
-
-  #loadingOverlay.is-ready .boot-panel {
-    animation: none;
-  }
-
   .paint-mask,
   .paint-mask::after,
   .paint-atmosphere__layer,

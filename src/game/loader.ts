@@ -1,9 +1,12 @@
+import waxTextureUrl from '../assets/media/wax-texture.webp?url';
+import pressingUrl from '../assets/media/grunge-pressing.webp?url';
+
 const TASKS = ['webgl', 'head', 'texture', 'signals'] as const;
 type Task = (typeof TASKS)[number];
 type TaskState = 'waiting' | 'ready' | 'fallback';
 const MINIMUM_VISIBLE_MS = 900;
 const LOAD_TIMEOUT_MS = 8000;
-const DOT_STEP_MS = 220;
+const RELEASE_MS = 360;
 
 const delay = (milliseconds: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
@@ -45,31 +48,22 @@ export const loadImage = (source: string) =>
 
 const createBootLoader = () => {
   const overlay = document.getElementById('loadingOverlay');
-  const percent = document.getElementById('loadingPercent');
-  const bar = document.getElementById('loadingBarFill');
-  const status = document.getElementById('loadingStatus');
   const states = new Map<Task, TaskState>(
     TASKS.map((task) => [task, 'waiting']),
   );
   const startedAt = performance.now();
-  let dots = 0;
-  let dotTimer: number | undefined = window.setInterval(() => {
-    dots = (dots + 1) % 4;
-    if (status) status.textContent = `evolving${'.'.repeat(dots)}`;
-  }, DOT_STEP_MS);
+  let filledAt = startedAt;
 
   const render = () => {
     const complete = Array.from(states.values()).filter(
       (value) => value !== 'waiting',
     ).length;
-    const value = Math.round((complete / TASKS.length) * 100);
-    if (percent) percent.textContent = `${String(value).padStart(3, '0')}%`;
-    if (bar) bar.style.width = `${value}%`;
-  };
-
-  const stopDots = () => {
-    window.clearInterval(dotTimer);
-    dotTimer = undefined;
+    const now = performance.now();
+    // Let cached assets fill in one sweep, with a shorter rise for late arrivals.
+    const rise = Math.max(320, 740 - (now - startedAt));
+    filledAt = now + rise;
+    overlay?.style.setProperty('--progress', String(complete / TASKS.length));
+    overlay?.style.setProperty('--rise', `${rise}ms`);
   };
 
   const settle = (task: Task, succeeded = true) => {
@@ -96,26 +90,21 @@ const createBootLoader = () => {
 
   const finish = async () => {
     TASKS.forEach((task) => settle(task, false));
-    await delay(
-      Math.max(0, MINIMUM_VISIBLE_MS - (performance.now() - startedAt)),
-    );
-    stopDots();
-    if (status) status.textContent = 'evolving...';
-    if (percent) percent.textContent = '100%';
-    await delay(DOT_STEP_MS);
-    overlay?.classList.add('is-ready');
-    await delay(260);
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const readyAt = Math.max(startedAt + MINIMUM_VISIBLE_MS, filledAt + 100);
     if (!overlay) return;
-    overlay.style.opacity = '0';
-    overlay.style.visibility = 'hidden';
-    await delay(460);
+    if (!reduced) {
+      await delay(Math.max(0, readyAt - performance.now()));
+      overlay.style.setProperty('--release', `${RELEASE_MS}ms`);
+      overlay.classList.add('is-ready');
+      await delay(RELEASE_MS);
+    }
     overlay.hidden = true;
   };
 
-  render();
-  return { preload, settle, finish, destroy: stopDots };
+  return { preload, settle, finish };
 };
 
 export default createBootLoader;
-import waxTextureUrl from '../assets/media/wax-texture.webp?url';
-import pressingUrl from '../assets/media/grunge-pressing.webp?url';

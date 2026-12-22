@@ -324,59 +324,6 @@
   }
 }
 
-@keyframes boot-blink {
-  0%,
-  48% {
-    opacity: 1;
-  }
-
-  49%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes boot-release {
-  0% {
-    opacity: 1;
-    transform: translate(0);
-    clip-path: inset(0);
-  }
-
-  36% {
-    transform: translate(-0.5rem, 0.08rem);
-    clip-path: inset(18% 0 52%);
-  }
-
-  68% {
-    opacity: 0.76;
-    transform: translate(0.7rem, -0.08rem);
-    clip-path: inset(56% 0 12%);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(-1rem, 0);
-    clip-path: inset(49% 0 49%);
-  }
-}
-
-@keyframes boot-jitter {
-  0%,
-  82%,
-  100% {
-    translate: 0;
-  }
-
-  83% {
-    translate: -1px 1px;
-  }
-
-  87% {
-    translate: 1px 0;
-  }
-}
-
 @keyframes shop-jiggle {
   0%,
   45%,

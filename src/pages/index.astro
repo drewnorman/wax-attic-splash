@@ -1,4 +1,5 @@
 ---
+import SlimeLoader from '../components/SlimeLoader.astro';
 import ShopLettering from '../components/ShopLettering.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import skullBannerUrl from '../assets/media/skull-banner.mp4?url';
@@ -225,18 +226,7 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
       </section>
     </div>
 
-    <div id="loadingOverlay" aria-live="polite">
-      <div class="boot-panel">
-        <div class="boot-panel__readout">
-          <span id="loadingStatus">evolving</span><span id="loadingPercent"
-            >000%</span
-          >
-        </div>
-        <div class="boot-panel__bar" aria-hidden="true">
-          <span id="loadingBarFill"></span>
-        </div>
-      </div>
-    </div>
+    <SlimeLoader />
 
     <div class="burn-cursor" aria-hidden="true"><span></span></div>
   </main>

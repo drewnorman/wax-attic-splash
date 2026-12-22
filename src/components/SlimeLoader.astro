@@ -1,0 +1,109 @@
+<div id="loadingOverlay" role="status">
+  <span class="slime-status">Loading Wax Attic</span>
+  <svg
+    class="slime"
+    viewBox="0 0 400 380"
+    fill="currentColor"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      <!-- Weather the ink once, keeping the moving liquid edge separate. -->
+      <filter id="worn-ink" color-interpolation-filters="sRGB">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency=".12 .2"
+          numOctaves="3"
+          result="grain"></feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="grain"
+          scale="6"
+          xChannelSelector="R"
+          yChannelSelector="G"
+          result="torn"></feDisplacementMap>
+        <feColorMatrix
+          in="grain"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  9 0 0 0 -2.05"
+        ></feColorMatrix>
+        <feComposite in="torn" operator="in"></feComposite>
+      </filter>
+      <clipPath id="sludge-fill">
+        <path
+          class="slime__surface"
+          d="
+          M0 0 h18 v-5 h17 v-8 h11 v9 h19 v4 h9 v-20 h7 v13 h8 v10 h23
+          v6 h20 v-4 h24 v-8 h11 v-6 h19 v9 h14
+          h18 v-5 h17 v-8 h11 v9 h19 v4 h9 v-20 h7 v13 h8 v10 h23
+          v6 h20 v-4 h24 v-8 h11 v-6 h19 v9 h14
+          h18 v-5 h17 v-8 h11 v9 h19 v4 h9 v-20 h7 v13 h8 v10 h23
+          v6 h20 v-4 h24 v-8 h11 v-6 h19 v9 h14
+          V380 H0 Z"
+        ></path>
+      </clipPath>
+      <g id="wax-attic-ink" filter="url(#worn-ink)" fill-rule="evenodd">
+        <g
+          font-family="'Anonymous Pro', monospace"
+          font-weight="700"
+          text-anchor="middle"
+          stroke="currentColor"
+          stroke-linejoin="bevel"
+        >
+          <text
+            x="200"
+            y="159"
+            font-size="195"
+            stroke-width="8"
+            textLength="350"
+            lengthAdjust="spacingAndGlyphs">WAX</text
+          >
+          <text
+            x="200"
+            y="276"
+            font-size="144"
+            stroke-width="6"
+            textLength="360"
+            lengthAdjust="spacingAndGlyphs">ATTIC</text
+          >
+        </g>
+        <!-- Runs left behind by the wet print. -->
+        <path
+          d="
+          M21 273 Q28 284 27 296 Q26 307 30 308 Q34 308 33 298 Q32 285 40 274 Z
+          M73 276 Q82 281 80 305 L79 321 Q87 325 86 310 Q85 280 97 278 Z
+          M116 272 Q122 280 122 290 L124 331 L128 330 L130 302 Q129 276 138 273 Z
+          M190 274 Q203 281 202 293 Q205 303 208 295 Q207 276 213 276 Z
+          M250 273 Q261 278 260 304 Q264 314 267 305 Q266 278 271 276 L276 292 L282 274 Z
+          M320 268 Q319 277 317 300 L318 325 L323 325 L325 291 Q326 277 345 273 Z"
+        ></path>
+      </g>
+      <g id="sludge-print" transform="rotate(-4 200 160)">
+        <use href="#wax-attic-ink" color="#465741" fill="#465741"></use>
+        <g clip-path="url(#sludge-fill)">
+          <use href="#wax-attic-ink"></use>
+        </g>
+      </g>
+    </defs>
+    <use href="#sludge-print"></use>
+    <g class="slime__tear">
+      <rect width="400" height="380" fill="#030504"></rect>
+      <use href="#sludge-print"></use>
+    </g>
+    <g class="slime__puddle" filter="url(#worn-ink)">
+      <path
+        d="M45 347 C52 342 87 344 95 338 Q100 334 134 337
+        C147 331 175 342 198 338 Q222 334 271 337
+        C279 334 312 335 322 340 L360 344 Q338 350 299 347
+        C284 353 250 345 232 351 L175 352 Q133 348 104 351 Z"
+      ></path>
+      <path
+        d="M60 353 L84 351 L74 355 Z M234 356 L314 352 L273 357 Z M20 344 L42 343 L34 347 Z M365 348 L383 346 L377 350 Z M114 355 l23 -1 -6 3 Z M79 339 l-7 -3 11 1 Z M294 332 l6 -4 3 5 Z"
+      ></path>
+    </g>
+    <path class="slime__drop" d="M137 309 Q128 331 137 331 Q144 331 137 309"
+    ></path>
+    <path
+      class="slime__drop slime__drop--late"
+      d="M330 301 Q322 321 330 321 Q337 321 330 301"></path>
+  </svg>
+</div>

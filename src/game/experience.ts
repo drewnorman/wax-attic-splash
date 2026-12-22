@@ -733,7 +733,6 @@ const createExperience = async () => {
     burnController.destroy();
     stutterController.destroy();
     clearBurnHits();
-    bootLoader.destroy();
     chapterAssets.destroy();
     rendererController?.destroy();
   };
