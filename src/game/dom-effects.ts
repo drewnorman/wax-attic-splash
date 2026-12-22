@@ -1,12 +1,14 @@
 import { gsap } from 'gsap';
 
 export const createTextFlicker = (chapters: HTMLElement[]) =>
-  chapters.map((chapter, index) => {
+  chapters.flatMap((chapter, index) => {
     const targets = Array.from(
       chapter.querySelectorAll(
         '.chapter__sigil-strip, h1:not(.visually-hidden), h2',
       ),
     );
+    if (!targets.length) return [];
+
     const strength = [0.35, 0.58, 1, 0.22][index];
     const leadIn = [3.4, 2.7, 1.35, 5.8][index];
     const repeatDelay = [2.6, 2.1, 0.75, 4.8][index];

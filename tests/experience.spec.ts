@@ -135,3 +135,15 @@ test('the text fallback keeps navigation and the shop available without WebGL', 
   await page.getByRole('button', { name: /scroll to mutate/ }).click();
   await expectChapter(page, 1);
 });
+
+test('startup never schedules a GSAP tween without targets', async ({
+  page,
+}) => {
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (/GSAP target .*not found/i.test(message.text()))
+      warnings.push(message.text());
+  });
+  await start(page);
+  expect(warnings).toEqual([]);
+});
