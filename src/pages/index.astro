@@ -10,7 +10,7 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
   description="One-of-one clothing, hand-mutated in a Wax Attic. Shop the collection."
 >
   <main id="experience" aria-label="Wax Attic evolution" data-chapter="0">
-    <div class="backdrop" aria-hidden="true">
+    <div class="backdrop" inert>
       <div class="backdrop__sludge"></div>
       <div class="backdrop__motifs">
         <div class="motif-scene motif-scene--pressing">
@@ -94,6 +94,14 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
         </div>
       </div>
     </div>
+
+    <a
+      class="shop-link observer-ignore burn-reactive"
+      data-burn-target="shop"
+      href="https://waxattic.com/"
+    >
+      shop now <span aria-hidden="true">&gt;</span>
+    </a>
 
     <div class="story" aria-live="polite">
       <div class="stage-progress">
@@ -187,7 +195,7 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
       </section>
 
       <section
-        class="chapter chapter--final"
+        class="chapter"
         data-index="3"
         aria-labelledby="chapter-3-title"
         aria-hidden="true"
@@ -202,18 +210,6 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
             made in a<br />wax attic
           </h2>
         </div>
-        <a
-          class="shop-link observer-ignore burn-reactive"
-          data-burn-target="shop"
-          href="https://waxattic.com/"
-          aria-hidden="true"
-          tabindex="-1"
-        >
-          <span class="shop-link__label"
-            >shop now <span aria-hidden="true">&gt;</span></span
-          >
-          <span class="shop-link__cover" aria-hidden="true"></span>
-        </a>
       </section>
     </div>
 

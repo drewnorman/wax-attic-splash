@@ -1,3 +1,25 @@
+@media screen and (width <= 850px) {
+  #experience {
+    --shop-top: max(0.5rem, env(safe-area-inset-top));
+    --shop-right: max(0.85rem, env(safe-area-inset-right));
+    --shop-width: 6.25rem;
+  }
+
+  #experience .shop-link {
+    top: var(--shop-top);
+    right: var(--shop-right);
+    bottom: auto;
+    width: var(--shop-width);
+    min-height: 44px;
+    padding: 0;
+    font-size: 0.95rem;
+  }
+
+  .attic-mark {
+    top: max(10%, var(--shop-top) + 3rem);
+  }
+}
+
 @media screen and (width <= 720px) {
   #experience {
     --mobile-content-inset: 1.35rem;
@@ -45,18 +67,14 @@
     opacity: 0.72;
   }
 
-  .attic-mark {
-    top: 10%;
-  }
-
   .edge-tape {
     width: auto;
     opacity: 0.36;
   }
 
   .edge-tape--left {
-    top: max(0.75rem, env(safe-area-inset-top));
-    right: 20vw;
+    top: calc(var(--shop-top) + 10px);
+    right: calc(var(--shop-right) + var(--shop-width) + 0.3rem);
     left: -1.25rem;
     transform: none;
   }
@@ -85,29 +103,6 @@
 
   .chapter[data-index='3'] h2 {
     font-size: clamp(1.05rem, 5.25vw, 1.78rem);
-  }
-
-  .chapter--final {
-    align-content: end;
-    grid-template-columns: minmax(0, 1fr) auto;
-    place-items: end stretch;
-    padding-right: var(--mobile-content-inset);
-    column-gap: clamp(0.8rem, 4vw, 1.5rem);
-  }
-
-  .chapter__final-copy {
-    width: auto;
-    min-width: 0;
-  }
-
-  .shop-link {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    place-self: end;
-    margin-bottom: 0.05rem;
-    font-size: clamp(1.65rem, 8vw, 2.35rem);
-    white-space: nowrap;
   }
 
   .stage-indicator {
@@ -219,27 +214,6 @@
   }
 
   #loadingOverlay.is-ready .boot-panel {
-    animation: none;
-  }
-
-  .shop-link.is-revealing {
-    opacity: 1;
-    transform: rotate(-1.5deg);
-    animation: none;
-  }
-
-  .shop-link.is-revealed {
-    animation: none;
-    filter: drop-shadow(0 0 0.5rem rgb(163 255 78 / 55%));
-  }
-
-  .shop-link.is-revealing .shop-link__label::after {
-    transform: scaleX(1);
-    animation: none;
-  }
-
-  .shop-link.is-revealing .shop-link__cover {
-    display: none;
     animation: none;
   }
 

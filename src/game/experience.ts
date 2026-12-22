@@ -11,7 +11,6 @@ import {
   createTextFlicker,
   createTitleMutations,
   createSceneStutter,
-  createShopReveal,
 } from './dom-effects';
 
 gsap.registerPlugin(Observer);
@@ -41,9 +40,6 @@ const createExperience = async () => {
   const progressNav = root.querySelector('.progress');
   const progressMarks = Array.from(
     root.querySelectorAll<HTMLButtonElement>('.progress__mark'),
-  );
-  const shopReveal = createShopReveal(
-    root.querySelector<HTMLAnchorElement>('.shop-link'),
   );
   const scrollCue = document.getElementById('scrollCue');
   const state = { ...CHAPTERS[0] };
@@ -153,7 +149,6 @@ const createExperience = async () => {
       return;
     transitioning = true;
     clearBurnHits();
-    shopReveal.reset();
     disableObservers();
     window.clearTimeout(cooldownTimer);
     const previous = chapters[activeIndex];
@@ -221,7 +216,6 @@ const createExperience = async () => {
           });
         setAccessibilityState(activeIndex);
         transitioning = false;
-        if (activeIndex === 3) shopReveal.activate();
         cooldownTimer = window.setTimeout(enableObservers, MOMENTUM_COOLDOWN);
       },
     });
@@ -387,7 +381,7 @@ const createExperience = async () => {
     burnReactive.forEach((element) => {
       if (
         !element.closest(
-          '.is-active, .foreground-motifs, .progress, .stage-progress',
+          '.is-active, .foreground-motifs, .progress, .stage-progress, .shop-link',
         )
       )
         return;
@@ -646,7 +640,6 @@ const createExperience = async () => {
     rendererController?.setQuality(quality);
     overlayController.setQuality(quality);
     burnController.setQuality(quality);
-    shopReveal.setReducedMotion(true);
     rendererController?.setReducedMotion(true);
     overlayController.setReducedMotion(true);
     burnController.setReducedMotion(true);
@@ -679,7 +672,6 @@ const createExperience = async () => {
       rendererController?.setQuality(quality);
       overlayController.setQuality(quality);
       burnController.setQuality(quality);
-      shopReveal.setReducedMotion(false);
       rendererController?.setReducedMotion(false);
       overlayController.setReducedMotion(false);
       burnController.setReducedMotion(false);
@@ -727,7 +719,6 @@ const createExperience = async () => {
     overlayController.destroy();
     burnController.destroy();
     stutterController.destroy();
-    shopReveal.destroy();
     clearBurnHits();
     bootLoader.destroy();
     chapterAssets.destroy();

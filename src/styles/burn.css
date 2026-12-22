@@ -126,16 +126,8 @@
   animation-direction: reverse;
 }
 
-.shop-link.is-burn-hit {
-  color: #fff39c;
-  filter: drop-shadow(0 0 0.38rem #ff3a15) drop-shadow(0 0 1rem #ff174f);
-  animation: burn-shop-hop 180ms steps(3, end) infinite alternate;
-}
-
-.shop-link.is-burn-hit .shop-link__label::after {
-  background: linear-gradient(90deg, #ff2511, #ffad20, #fff578);
-  transform: scaleX(1.08);
-  box-shadow: 0 0 0.55rem #ff3212;
+.shop-link.is-burn-hit::before {
+  background: linear-gradient(90deg, #ff651e, #ffad20, #fff578);
 }
 
 .is-head-switching #scene {
@@ -190,12 +182,6 @@
 @keyframes burn-ticker-wobble-mobile {
   to {
     transform: translateY(0.16rem) skewX(3deg);
-  }
-}
-
-@keyframes burn-shop-hop {
-  to {
-    transform: translate(-0.12rem, -0.32rem) rotate(-3deg) scale(1.05);
   }
 }
 
