@@ -147,3 +147,38 @@ test('startup never schedules a GSAP tween without targets', async ({
   await start(page);
   expect(warnings).toEqual([]);
 });
+
+test('jumping to the finale and back loads the hand-mutated artwork and video', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  await page.keyboard.press('End');
+  await expectChapter(page, 3);
+  await page.keyboard.press('ArrowUp');
+  await expectChapter(page, 2);
+  await expect(page.locator('main')).toContainClass('assets-chapter-2');
+  const videos = page.locator('.ambient-video');
+  await expect(videos).toHaveCount(2);
+  for (const video of await videos.all()) {
+    await expect(video).toHaveAttribute('src', /skull-banner.*\.mp4/);
+  }
+  await page.keyboard.press('Home');
+  await expectChapter(page, 0);
+  for (const video of await videos.all()) {
+    await expect(video).toHaveJSProperty('paused', true);
+  }
+});
+
+test('an unavailable video does not hide the hand-mutated background', async ({
+  page,
+}) => {
+  await page.route('**/skull-banner*.mp4', (route) => route.abort());
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  await page.keyboard.press('ArrowDown');
+  await expectChapter(page, 1);
+  await page.keyboard.press('ArrowDown');
+  await expectChapter(page, 2);
+  await expect(page.locator('main')).toContainClass('assets-chapter-2');
+});
