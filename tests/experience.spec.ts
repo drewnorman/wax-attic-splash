@@ -28,6 +28,14 @@ async function expectChapter(page: Page, index: number) {
     'data-index',
     String(index),
   );
+  await expect(page.locator('.chapter:not([inert])')).toHaveAttribute(
+    'data-index',
+    String(index),
+  );
+  await expect(page.locator('.progress')).toHaveJSProperty(
+    'inert',
+    index === 0,
+  );
   await expect(shop(page)).toHaveAttribute('href', shopURL);
   await expect(shop(page)).toBeInViewport({ ratio: 1 });
 }
@@ -55,6 +63,24 @@ test('WebGL loads and the shop stays available through every chapter', async ({
   await expectChapter(page, 1);
   await page.getByRole('button', { name: 'Introduction' }).click();
   await expectChapter(page, 0);
+});
+
+test('a motion preference change during wheel navigation settles on one chapter', async ({
+  page,
+}) => {
+  await start(page);
+  await page.mouse.move(480, 300);
+  await page.mouse.wheel(0, 180);
+  await expect(page.locator('main')).toHaveAttribute('data-chapter', '1');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expectChapter(page, 1);
+  await expect(page.locator('.chapter[aria-hidden="false"]')).toHaveCount(1);
+  await page.keyboard.press('Home');
+  await expectChapter(page, 0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await shop(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(shopURL);
 });
 
 test('dragging across the tape burns it without following the shop link', async ({
