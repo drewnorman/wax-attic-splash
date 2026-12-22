@@ -18,7 +18,7 @@ import { createDepthField } from './depth-field';
 import { createCubeFireEmitter } from './cube-fire';
 import type { QualityTier } from './quality';
 import { QUALITY_TIERS } from './quality';
-import waxTextureUrl from '../assets/media/wax-texture.webp?url';
+import type { BootAssets } from './loader';
 
 const getVariantMaterials = (variant: THREE.Object3D) => {
   const materials: unknown = variant.userData.materials;
@@ -36,6 +36,7 @@ export const createRenderer = async (
   root: HTMLElement,
   ambient: AmbientState,
   ambientTimelines: Timeline[],
+  assets: BootAssets,
   onQualityDowngrade?: (tier: QualityTier) => void,
 ) => {
   const renderer = new THREE.WebGLRenderer({
@@ -87,7 +88,10 @@ export const createRenderer = async (
     side: THREE.DoubleSide,
     transparent: true,
   });
-  const cubeMesh = new THREE.Mesh(await loadMorphGeometry(), meshMaterial);
+  const cubeMesh = new THREE.Mesh(
+    await loadMorphGeometry(assets.signal),
+    meshMaterial,
+  );
   const headUniforms = {
     uTime: { value: 0 },
     uMorph: { value: 1 },
@@ -119,7 +123,7 @@ export const createRenderer = async (
   });
   let headGeometry: THREE.BufferGeometry;
   try {
-    headGeometry = await loadHeadGeometry();
+    headGeometry = await loadHeadGeometry(assets.signal);
   } catch (error) {
     markHeadSourceFailed();
     console.warn(
@@ -213,8 +217,10 @@ export const createRenderer = async (
   scene.add(sludgePlane);
   const depthField = createDepthField(scene, state);
   let skullTexture: THREE.Texture | null = null;
-  try {
-    const texture = await new THREE.TextureLoader().loadAsync(waxTextureUrl);
+  const image = await assets.texture;
+  if (image) {
+    const texture = new THREE.Texture(image);
+    texture.needsUpdate = true;
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.wrapS = THREE.MirroredRepeatWrapping;
     texture.wrapT = THREE.MirroredRepeatWrapping;
@@ -230,11 +236,6 @@ export const createRenderer = async (
     });
     depthField.setTexture(texture);
     fallbackTexture.dispose();
-  } catch (error) {
-    console.warn(
-      'Wax texture unavailable; using the material fallback.',
-      error,
-    );
   }
 
   const timer = new THREE.Timer();

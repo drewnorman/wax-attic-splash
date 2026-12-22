@@ -75,8 +75,8 @@ const createProceduralMorphGeometry = () => {
   return geometry;
 };
 
-const loadBinary = async (url: string) => {
-  const response = await fetch(url);
+const loadBinary = async (url: string, signal: AbortSignal) => {
+  const response = await fetch(url, { signal });
   if (!response.ok)
     throw new Error(`Unable to load ${url} (${response.status}).`);
   return response.arrayBuffer();
@@ -131,10 +131,10 @@ export const markHeadSourceFailed = () => {
 };
 export const isHeadSourceAvailable = () => !headSourceFailed;
 
-export const loadMorphGeometry = async () => {
+export const loadMorphGeometry = async (signal: AbortSignal) => {
   try {
     const { count, arrays } = parseArrays(
-      await loadBinary(morphGeometryUrl),
+      await loadBinary(morphGeometryUrl, signal),
       'WMOR',
       [3, 1],
     );
@@ -153,10 +153,10 @@ export const loadMorphGeometry = async () => {
   }
 };
 
-export const loadHeadGeometry = async () => {
+export const loadHeadGeometry = async (signal: AbortSignal) => {
   try {
     const { count, arrays } = parseArrays(
-      await loadBinary(headGeometryUrl),
+      await loadBinary(headGeometryUrl, signal),
       'WHED',
       [3, 3, 2],
     );

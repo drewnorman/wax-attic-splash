@@ -31,12 +31,8 @@ const createExperience = async () => {
   const smokeCanvas = document.getElementById('smokeCanvas');
   if (!(root instanceof HTMLElement) || !(canvas instanceof HTMLCanvasElement))
     return null;
-  const bootLoader = createBootLoader();
   const chapterAssets = createChapterAssetLoader(root);
-  const preloadPromise = Promise.all([
-    bootLoader.preload(),
-    chapterAssets.preloadCritical(),
-  ]);
+  const bootLoader = createBootLoader(chapterAssets.preloadCritical());
   const chapters = Array.from(root.querySelectorAll<HTMLElement>('.chapter'));
   const progressNav = root.querySelector('.progress');
   const progressMarks = Array.from(
@@ -94,6 +90,7 @@ const createExperience = async () => {
       root,
       ambient,
       ambientTimelines,
+      bootLoader.assets,
       (nextQuality) => {
         quality = nextQuality;
         root.dataset.quality = nextQuality.name;
@@ -696,7 +693,7 @@ const createExperience = async () => {
       gsap.set(state, CHAPTERS[activeIndex]);
     };
   });
-  await preloadPromise;
+  await bootLoader.ready;
   await new Promise<void>((resolve) => {
     window.requestAnimationFrame(() => resolve());
   });

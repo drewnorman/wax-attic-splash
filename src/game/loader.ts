@@ -1,5 +1,4 @@
 import waxTextureUrl from '../assets/media/wax-texture.webp?url';
-import pressingUrl from '../assets/media/grunge-pressing.webp?url';
 
 const TASKS = ['webgl', 'head', 'texture', 'signals'] as const;
 type Task = (typeof TASKS)[number];
@@ -11,42 +10,37 @@ const RELEASE_MS = 360;
 const delay = (milliseconds: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
 
-const withTimeout = <Value>(
-  promise: PromiseLike<Value>,
-  milliseconds = LOAD_TIMEOUT_MS,
-) =>
-  new Promise<Value>((resolve, reject) => {
-    const timer = window.setTimeout(
-      () => reject(new Error('Asset load timed out.')),
-      milliseconds,
-    );
-    void Promise.resolve(promise).then(
-      (value) => {
-        window.clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        window.clearTimeout(timer);
-        reject(error instanceof Error ? error : new Error(String(error)));
-      },
-    );
-  });
+export type BootAssets = {
+  signal: AbortSignal;
+  texture: Promise<HTMLImageElement | null>;
+};
 
-export const loadImage = (source: string) =>
-  new Promise<void>((resolve, reject) => {
+const loadWaxImage = (signal: AbortSignal) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
-    image.addEventListener('load', () => resolve(), { once: true });
-    image.addEventListener(
-      'error',
-      () => reject(new Error(`Unable to load ${source}`)),
-      {
-        once: true,
-      },
-    );
-    image.src = source;
+    const cleanup = () => {
+      image.onload = null;
+      image.onerror = null;
+      signal.removeEventListener('abort', abort);
+    };
+    const abort = () => {
+      cleanup();
+      image.removeAttribute('src');
+      reject(new Error('Wax texture timed out.'));
+    };
+    image.onload = () => {
+      cleanup();
+      resolve(image);
+    };
+    image.onerror = () => {
+      cleanup();
+      reject(new Error('Unable to load wax texture.'));
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    image.src = waxTextureUrl;
   });
 
-const createBootLoader = () => {
+const createBootLoader = (critical: Promise<void>) => {
   const overlay = document.getElementById('loadingOverlay');
   const states = new Map<Task, TaskState>(
     TASKS.map((task) => [task, 'waiting']),
@@ -72,23 +66,37 @@ const createBootLoader = () => {
     render();
   };
 
-  const watch = async (task: Task, promise: PromiseLike<unknown>) => {
+  // A slow asset must not restart the clock for the next blocking request.
+  const controller = new AbortController();
+  const { signal } = controller;
+  let timer: number;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => {
+      controller.abort();
+      reject(new Error('Critical chapter timed out.'));
+    }, LOAD_TIMEOUT_MS);
+  });
+
+  const watch = async <T>(task: Task, promise: Promise<T>) => {
     try {
-      await withTimeout(promise);
+      const value = await promise;
       settle(task, true);
+      return value;
     } catch (error) {
       console.warn(`Boot task ${task} used its fallback.`, error);
       settle(task, false);
+      return null;
     }
   };
 
-  const preload = () =>
-    Promise.all([
-      watch('texture', loadImage(waxTextureUrl)),
-      watch('signals', loadImage(pressingUrl)),
-    ]);
+  const texture = watch('texture', loadWaxImage(signal));
+  const ready = Promise.all([
+    texture,
+    watch('signals', Promise.race([critical, deadline])),
+  ]);
 
   const finish = async () => {
+    window.clearTimeout(timer);
     TASKS.forEach((task) => settle(task, false));
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
@@ -104,7 +112,7 @@ const createBootLoader = () => {
     overlay.hidden = true;
   };
 
-  return { preload, settle, finish };
+  return { assets: { signal, texture }, ready, settle, finish };
 };
 
 export default createBootLoader;

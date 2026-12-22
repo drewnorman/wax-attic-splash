@@ -182,3 +182,23 @@ test('an unavailable video does not hide the hand-mutated background', async ({
   await expectChapter(page, 2);
   await expect(page.locator('main')).toContainClass('assets-chapter-2');
 });
+
+for (const pattern of [
+  '**/head-morph-v1*.bin',
+  '**/trimmed-head-v1*.bin',
+  '**/wax-texture*.webp',
+  '**/grunge-pressing*.webp',
+]) {
+  test(`startup recovers when ${pattern} stalls`, async ({ page }) => {
+    let intercepted = false;
+    // Leave the response pending until the app times out or the page closes.
+    await page.route(pattern, () => {
+      intercepted = true;
+    });
+    await start(page);
+    expect(intercepted).toBe(true);
+    await expect(page.locator('main')).not.toContainClass('is-fallback');
+    await page.keyboard.press('End');
+    await expectChapter(page, 3);
+  });
+}
