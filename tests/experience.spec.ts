@@ -189,9 +189,47 @@ test('an unavailable video does not hide the hand-mutated background', async ({
   await expect(page.locator('main')).toContainClass('assets-chapter-2');
 });
 
+test('Hand-Mutated prefetches the finale model exactly once', async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route('**/trimmed-head-v1*.bin', (route) => {
+    requests += 1;
+    return route.continue();
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  await page.keyboard.press('ArrowDown');
+  await expectChapter(page, 1);
+  expect(requests).toBe(0);
+  await page.keyboard.press('ArrowDown');
+  await expectChapter(page, 2);
+  await expect.poll(() => requests).toBe(1);
+  await page.keyboard.press('End');
+  await expectChapter(page, 3);
+  expect(requests).toBe(1);
+});
+
+test('a stalled finale model never blocks a direct jump or a return visit', async ({
+  page,
+}) => {
+  let requests = 0;
+  await page.route('**/trimmed-head-v1*.bin', () => {
+    requests += 1;
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  expect(requests).toBe(0);
+  for (const index of [3, 0, 3]) {
+    await page.keyboard.press(index === 3 ? 'End' : 'Home');
+    await expectChapter(page, index);
+    await expect(page.locator('main')).not.toContainClass('is-fallback');
+    expect(requests).toBe(1);
+  }
+});
+
 for (const pattern of [
   '**/head-morph-v1*.bin',
-  '**/trimmed-head-v1*.bin',
   '**/wax-texture*.webp',
   '**/grunge-pressing*.webp',
 ]) {

@@ -9,10 +9,8 @@ import {
   sludgeFragmentShader,
 } from './shaders';
 import {
-  isHeadSourceAvailable,
-  markHeadSourceFailed,
-  loadMorphGeometry,
-  loadHeadGeometry,
+  createDeferredHead,
+  createProceduralMorphGeometry,
 } from './head-geometry';
 import { createDepthField } from './depth-field';
 import { createCubeFireEmitter } from './cube-fire';
@@ -89,7 +87,7 @@ export const createRenderer = async (
     transparent: true,
   });
   const cubeMesh = new THREE.Mesh(
-    await loadMorphGeometry(assets.signal),
+    (await assets.morph) ?? createProceduralMorphGeometry(),
     meshMaterial,
   );
   const headUniforms = {
@@ -121,34 +119,14 @@ export const createRenderer = async (
     side: THREE.DoubleSide,
     transparent: true,
   });
-  let headGeometry: THREE.BufferGeometry;
-  try {
-    headGeometry = await loadHeadGeometry(assets.signal);
-  } catch (error) {
-    markHeadSourceFailed();
-    console.warn(
-      'Head model unavailable; using the procedural fallback.',
-      error,
-    );
-    headGeometry = new THREE.SphereGeometry(1.2, 32, 24);
-  }
-  const headMesh = new THREE.Mesh(headGeometry, headMaterial);
-  headMesh.scale.setScalar(1.18);
-  headMesh.position.y = -0.48;
+  let head: ReturnType<typeof createDeferredHead> | undefined;
   const skullVariants: THREE.Group[] = [];
-  const headVariants: THREE.Object3D[] = [headMesh];
-  skullVariants.forEach((variant) => {
-    variant.userData.idleBasePosition = variant.position.clone();
-    variant.userData.idleBaseRotation = variant.rotation.clone();
-    getVariantMaterials(variant).forEach((material) => {
-      material.uniforms.uTexture.value = fallbackTexture;
-    });
-  });
+  const headVariants: THREE.Object3D[] = [];
   const modelGroup = new THREE.Group();
   const contentPivot = new THREE.Group();
   const effectsGroup = new THREE.Group();
   modelGroup.rotation.set(-0.18, -0.38, 0.04);
-  contentPivot.add(cubeMesh, ...headVariants);
+  contentPivot.add(cubeMesh);
   modelGroup.add(contentPivot);
   scene.add(modelGroup, effectsGroup);
   const cubeFire = createCubeFireEmitter(contentPivot);
@@ -162,6 +140,10 @@ export const createRenderer = async (
   let destroyed = false;
   const preloadFinale = () => {
     if (finalePromise) return finalePromise;
+    if (destroyed) return Promise.resolve();
+    head = createDeferredHead(cubeMesh.geometry, headMaterial);
+    headVariants.push(head.mesh);
+    contentPivot.add(head.mesh);
     finalePromise = import('./finale-effects')
       .then(({ createProceduralSkull, createFinalSceneEffects }) => {
         if (destroyed) return;
@@ -229,11 +211,6 @@ export const createRenderer = async (
     headUniforms.uTexture.value = texture;
     skullTexture = texture.clone();
     skullTexture.needsUpdate = true;
-    skullVariants.forEach((variant) => {
-      getVariantMaterials(variant).forEach((material) => {
-        material.uniforms.uTexture.value = skullTexture;
-      });
-    });
     depthField.setTexture(texture);
     fallbackTexture.dispose();
   }
@@ -717,7 +694,7 @@ export const createRenderer = async (
     cubeFire.dispose();
     cubeMesh.geometry.dispose();
     meshMaterial.dispose();
-    headMesh.geometry.dispose();
+    head?.dispose();
     headMaterial.dispose();
     sludgePlane.geometry.dispose();
     sludgeMaterial.dispose();
@@ -747,6 +724,5 @@ export const createRenderer = async (
     setReducedMotion,
     setQuality,
     preloadFinale,
-    headAvailable: isHeadSourceAvailable(),
   };
 };

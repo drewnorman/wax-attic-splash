@@ -102,7 +102,6 @@ const createExperience = async () => {
     overlayController.setQuality(quality);
     burnController.setQuality(quality);
     bootLoader.settle('webgl', true);
-    bootLoader.settle('head', rendererController.headAvailable);
   } catch (error) {
     bootLoader.settle('webgl', false);
     root.classList.add('is-fallback');

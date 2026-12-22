@@ -1,6 +1,8 @@
+import type { BufferGeometry } from 'three';
+import { loadMorphGeometry } from './head-geometry';
 import waxTextureUrl from '../assets/media/wax-texture.webp?url';
 
-const TASKS = ['webgl', 'head', 'texture', 'signals'] as const;
+const TASKS = ['webgl', 'morph', 'texture', 'signals'] as const;
 type Task = (typeof TASKS)[number];
 type TaskState = 'waiting' | 'ready' | 'fallback';
 const MINIMUM_VISIBLE_MS = 900;
@@ -11,7 +13,7 @@ const delay = (milliseconds: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
 
 export type BootAssets = {
-  signal: AbortSignal;
+  morph: Promise<BufferGeometry | null>;
   texture: Promise<HTMLImageElement | null>;
 };
 
@@ -89,6 +91,8 @@ const createBootLoader = (critical: Promise<void>) => {
     }
   };
 
+  // Only the cube's morph target is needed before the first frame.
+  const morph = watch('morph', loadMorphGeometry(signal));
   const texture = watch('texture', loadWaxImage(signal));
   const ready = Promise.all([
     texture,
@@ -97,6 +101,8 @@ const createBootLoader = (critical: Promise<void>) => {
 
   const finish = async () => {
     window.clearTimeout(timer);
+    // WebGL can fail to initialize before the renderer consumes the morph.
+    controller.abort();
     TASKS.forEach((task) => settle(task, false));
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
@@ -112,7 +118,7 @@ const createBootLoader = (critical: Promise<void>) => {
     overlay.hidden = true;
   };
 
-  return { assets: { signal, texture }, ready, settle, finish };
+  return { assets: { morph, texture }, ready, settle, finish };
 };
 
 export default createBootLoader;

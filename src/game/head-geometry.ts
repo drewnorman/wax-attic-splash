@@ -4,18 +4,7 @@ import headGeometryUrl from '../assets/generated/trimmed-head-v1.bin?url';
 
 const VERSION = 1;
 const MORPH_VERTEX_COUNT = 7056;
-let headSourceFailed = false;
-let warned = false;
-
-const warnFallback = (error: unknown) => {
-  headSourceFailed = true;
-  if (warned) return;
-  warned = true;
-  console.warn(
-    'Head geometry unavailable; using the procedural fallback.',
-    error,
-  );
-};
+const HEAD_TIMEOUT_MS = 8000;
 
 const proceduralHeadTarget = (direction: THREE.Vector3) => {
   const x = direction.x * 1.22;
@@ -53,7 +42,7 @@ const proceduralHeadTarget = (direction: THREE.Vector3) => {
 const createBaseMorphGeometry = () =>
   new THREE.BoxGeometry(2.24, 2.24, 2.24, 14, 14, 14).toNonIndexed();
 
-const createProceduralMorphGeometry = () => {
+export const createProceduralMorphGeometry = () => {
   const geometry = createBaseMorphGeometry();
   const position = geometry.getAttribute('position');
   const heads = new Float32Array(position.count * 3);
@@ -126,51 +115,84 @@ const parseArrays = (
   return { count, arrays };
 };
 
-export const markHeadSourceFailed = () => {
-  headSourceFailed = true;
-};
-export const isHeadSourceAvailable = () => !headSourceFailed;
-
 export const loadMorphGeometry = async (signal: AbortSignal) => {
-  try {
-    const { count, arrays } = parseArrays(
-      await loadBinary(morphGeometryUrl, signal),
-      'WMOR',
-      [3, 1],
-    );
-    if (count !== MORPH_VERTEX_COUNT)
-      throw new Error('Morph vertex count is invalid.');
-    const geometry = createBaseMorphGeometry();
-    if (geometry.getAttribute('position').count !== count)
-      throw new Error('Morph topology does not match the runtime box.');
-    geometry.setAttribute('aHead', new THREE.BufferAttribute(arrays[0], 3));
-    geometry.setAttribute('aSeed', new THREE.BufferAttribute(arrays[1], 1));
-    geometry.computeBoundingSphere();
-    return geometry;
-  } catch (error) {
-    warnFallback(error);
-    return createProceduralMorphGeometry();
-  }
+  const { count, arrays } = parseArrays(
+    await loadBinary(morphGeometryUrl, signal),
+    'WMOR',
+    [3, 1],
+  );
+  if (count !== MORPH_VERTEX_COUNT)
+    throw new Error('Morph vertex count is invalid.');
+  const geometry = createBaseMorphGeometry();
+  if (geometry.getAttribute('position').count !== count)
+    throw new Error('Morph topology does not match the runtime box.');
+  geometry.setAttribute('aHead', new THREE.BufferAttribute(arrays[0], 3));
+  geometry.setAttribute('aSeed', new THREE.BufferAttribute(arrays[1], 1));
+  geometry.computeBoundingSphere();
+  return geometry;
 };
 
-export const loadHeadGeometry = async (signal: AbortSignal) => {
-  try {
-    const { count, arrays } = parseArrays(
-      await loadBinary(headGeometryUrl, signal),
-      'WHED',
-      [3, 3, 2],
-    );
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(arrays[0], 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(arrays[1], 3));
-    geometry.setAttribute('uv', new THREE.BufferAttribute(arrays[2], 2));
-    if (geometry.getAttribute('position').count !== count)
-      throw new Error('Head vertex count is invalid.');
-    geometry.computeBoundingBox();
-    geometry.computeBoundingSphere();
-    return geometry;
-  } catch (error) {
-    warnFallback(error);
-    throw error;
-  }
+const loadHeadGeometry = async (signal: AbortSignal) => {
+  const { count, arrays } = parseArrays(
+    await loadBinary(headGeometryUrl, signal),
+    'WHED',
+    [3, 3, 2],
+  );
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(arrays[0], 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(arrays[1], 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(arrays[2], 2));
+  if (geometry.getAttribute('position').count !== count)
+    throw new Error('Head vertex count is invalid.');
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+};
+
+// Keep one mesh for the entire finale, even if the detailed model arrives
+// after a switch or explosion. The morph already has a projected head shape.
+export const createDeferredHead = (
+  morph: THREE.BufferGeometry,
+  material: THREE.ShaderMaterial,
+) => {
+  const placeholder = new THREE.BufferGeometry();
+  // The placeholder is disposed independently of the cube's GPU buffers.
+  placeholder.setAttribute('position', morph.getAttribute('aHead').clone());
+  placeholder.setAttribute('uv', morph.getAttribute('uv').clone());
+  placeholder.computeVertexNormals();
+  const mesh = new THREE.Mesh(placeholder, material);
+  mesh.scale.setScalar(1.18);
+  mesh.position.y = -0.48;
+  mesh.visible = false;
+
+  const controller = new AbortController();
+  let disposed = false;
+  const timeout = window.setTimeout(() => controller.abort(), HEAD_TIMEOUT_MS);
+  void loadHeadGeometry(controller.signal)
+    .then((geometry) => {
+      if (controller.signal.aborted) {
+        geometry.dispose();
+        return;
+      }
+      mesh.geometry = geometry;
+      placeholder.dispose();
+    })
+    .catch((error: unknown) => {
+      if (!disposed)
+        console.warn(
+          'Head model unavailable; keeping the morph geometry.',
+          error,
+        );
+    })
+    .finally(() => window.clearTimeout(timeout));
+
+  return {
+    mesh,
+    dispose: () => {
+      disposed = true;
+      window.clearTimeout(timeout);
+      controller.abort();
+      mesh.geometry.dispose();
+    },
+  };
 };
