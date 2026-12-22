@@ -438,9 +438,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .is-introduced:not(.is-burning)
-    .shop-link:not(:hover, :focus, :active, .is-burn-hit)
-    .shop-link__tape {
-    animation: shop-jiggle 9s ease-in-out infinite;
+    .shop-link:not(:hover, :focus, :active, .is-burn-hit) {
+    animation: shop-glow 9s ease-in-out infinite;
+
+    & .shop-link__tape {
+      animation: shop-jiggle 9s ease-in-out infinite;
+    }
   }
 }
 

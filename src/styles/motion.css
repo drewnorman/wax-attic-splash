@@ -380,24 +380,48 @@
 @keyframes shop-jiggle {
   0%,
   45%,
-  50%,
+  52%,
   100% {
     rotate: 0deg;
     translate: 0 0;
+    scale: 1;
   }
 
-  46% {
-    rotate: 2deg;
-    translate: 0 -2px;
+  46.3% {
+    rotate: 6.5deg;
+    translate: -0.09em 0.08em;
+    scale: 1.09;
   }
 
-  47.5% {
-    rotate: -1.6deg;
-    translate: 0 -1px;
+  47.7% {
+    rotate: -3.8deg;
+    translate: 0.07em 0.09em;
+    scale: 1.05;
   }
 
-  48.8% {
-    rotate: 0.8deg;
+  49% {
+    rotate: 4deg;
+    translate: -0.05em -0.07em;
+    scale: 1.06;
+  }
+
+  50.4% {
+    rotate: -1.5deg;
+    translate: 0.04em 0;
+    scale: 1.02;
+  }
+}
+
+@keyframes shop-glow {
+  0%,
+  45%,
+  52%,
+  100% {
+    filter: none;
+  }
+
+  46.5% {
+    filter: brightness(1.25) drop-shadow(0 0 0.45em var(--color-primary));
   }
 }
 
