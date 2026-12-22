@@ -88,7 +88,7 @@ export const createTitleMutations = (chapters: HTMLElement[]) => {
         lines.push('');
       else lines[lines.length - 1] += node.textContent || '';
     });
-    title.setAttribute('aria-label', lines.join(' '));
+    title.ariaLabel ??= lines.join(' ');
     title.textContent = '';
     const visual = document.createElement('span');
     visual.className = 'title-visual';
