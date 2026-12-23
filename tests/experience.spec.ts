@@ -4,6 +4,10 @@ const shopURL = 'https://waxattic.com/';
 const shop = (page: Page) =>
   page.getByRole('link', { name: 'shop now', exact: true });
 
+const next = (page: Page) => page.getByRole('button', { name: 'Next chapter' });
+const previous = (page: Page) =>
+  page.getByRole('button', { name: 'Previous chapter' });
+
 test.beforeEach(async ({ page }) => {
   await page.route('https://waxattic.com/**', (route) =>
     route.fulfill({ body: 'Shop' }),
@@ -39,6 +43,8 @@ async function expectChapter(page: Page, index: number) {
     'inert',
     index === 0,
   );
+  await expect(previous(page)).toHaveCount(index === 0 ? 0 : 1);
+  await expect(next(page)).toHaveCount(index === 3 ? 0 : 1);
   await expect(shop(page)).toHaveAttribute('href', shopURL);
   await expect(shop(page)).toBeInViewport({ ratio: 1 });
 }
@@ -129,13 +135,15 @@ test('dragging across the tape burns it without following the shop link', async 
   await expect(page).toHaveURL(shopURL);
 });
 
-test('dragging the scroll cue burns without advancing or swallowing the next click', async ({
+test('the controls show contextual labels and dragging an arrow burns without advancing', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page);
-  const cue = page.locator('#scrollCue');
-  const { x, y } = await cue.evaluate((element) => {
+  await expect(page.getByText(/drag to burn/)).toHaveCount(0);
+  await next(page).hover();
+  await expect(next(page).getByText('next mutation')).toHaveCSS('opacity', '1');
+  const { x, y } = await next(page).evaluate((element) => {
     const rect = element.getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
   });
@@ -146,8 +154,40 @@ test('dragging the scroll cue burns without advancing or swallowing the next cli
   await page.mouse.up();
   await expect(page.locator('main')).not.toContainClass('is-burning');
   await expectChapter(page, 0);
-  await cue.click();
+  await next(page).click();
   await expectChapter(page, 1);
+  await previous(page).hover();
+  await expect(previous(page).getByText('last mutation')).toHaveCSS(
+    'opacity',
+    '1',
+  );
+});
+
+test('chapter arrows keep their positions and pass focus at the ends', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  const downBox = await next(page).boundingBox();
+  await next(page).focus();
+  await expect(next(page).getByText('next mutation')).toHaveCSS('opacity', '1');
+  await page.keyboard.press('Enter');
+  await expectChapter(page, 1);
+  const upBox = await previous(page).boundingBox();
+  await page.keyboard.press('Space');
+  await expectChapter(page, 2);
+  expect(await next(page).boundingBox()).toEqual(downBox);
+  await page.keyboard.press('Enter');
+  await expectChapter(page, 3);
+  await expect(previous(page)).toBeFocused();
+  expect(await previous(page).boundingBox()).toEqual(upBox);
+  await page.keyboard.press('Space');
+  await expectChapter(page, 2);
+  await page.keyboard.press('ArrowUp');
+  await expectChapter(page, 1);
+  await page.keyboard.press('Enter');
+  await expectChapter(page, 0);
+  await expect(next(page)).toBeFocused();
 });
 
 test.describe('touch with reduced motion', () => {
@@ -157,6 +197,27 @@ test.describe('touch with reduced motion', () => {
     hasTouch: true,
     isMobile: true,
     reducedMotion: 'reduce',
+  });
+
+  test('touch controls support motion-free arrow taps', async ({ page }) => {
+    await start(page);
+    await expect(page.getByText(/drag to burn/)).toHaveCount(0);
+    const arrowBox = (await next(page).boundingBox())!;
+    expect(arrowBox.width).toBeGreaterThanOrEqual(44);
+    expect(arrowBox.height).toBeGreaterThanOrEqual(44);
+    await next(page).tap();
+    await expectChapter(page, 1);
+    expect(
+      await page
+        .locator('.scene-controls')
+        .evaluate((nav) => nav.getAnimations({ subtree: true }).length),
+    ).toBe(0);
+    await previous(page).tap();
+    await expectChapter(page, 0);
+    await page.keyboard.press('End');
+    await expectChapter(page, 3);
+    await previous(page).tap();
+    await expectChapter(page, 2);
   });
 
   test('a swipe navigates, a hold burns, and a tap shops', async ({ page }) => {
@@ -221,7 +282,7 @@ test('the text fallback keeps navigation and the shop available without WebGL', 
   });
   await start(page);
   await expect(page.locator('main')).toContainClass('is-fallback');
-  await page.getByRole('button', { name: /scroll to mutate/ }).click();
+  await next(page).click();
   await expectChapter(page, 1);
 });
 

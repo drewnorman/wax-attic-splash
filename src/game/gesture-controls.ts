@@ -99,7 +99,7 @@ export const createGestureControls = (
     Boolean(target.closest('a, button, input, select, textarea'));
   const isBurnableControlTarget = (target: EventTarget | null) =>
     target instanceof Element &&
-    Boolean(target.closest('.stage-progress, .scroll-cue'));
+    Boolean(target.closest('.stage-progress, .chapter-arrow'));
   const burnAt = (clientX: number, clientY: number, pressure = 0.7) => {
     if (
       lastBurnPoint &&

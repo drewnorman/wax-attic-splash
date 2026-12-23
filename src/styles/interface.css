@@ -101,15 +101,10 @@
   animation-duration: 0.18s;
 }
 
-.scroll-cue:focus-visible,
+.chapter-arrow:focus-visible,
 .shop-link:focus-visible {
   outline: 2px solid #e5ffe5;
   outline-offset: 4px;
-}
-
-/* Keep the cue's animated torn edge from clipping its keyboard outline. */
-.scroll-cue:focus-visible {
-  clip-path: none !important;
 }
 
 #experience.is-fallback #scene {

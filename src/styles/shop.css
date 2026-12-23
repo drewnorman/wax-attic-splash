@@ -2,7 +2,7 @@
   position: absolute;
   z-index: 21;
   top: var(--shop-top);
-  right: max(clamp(1.35rem, 5vw, 4.5rem), env(safe-area-inset-right));
+  right: var(--shop-right);
   display: grid;
   width: var(--shop-width);
   min-height: var(--shop-height);
@@ -160,12 +160,6 @@
 
   .shop-link:active .shop-link__tape {
     transform: scale(0.97);
-  }
-}
-
-@media screen and (width <= 850px) {
-  #experience .shop-link {
-    right: var(--shop-right);
   }
 }
 

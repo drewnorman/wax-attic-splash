@@ -56,14 +56,12 @@ export const createChapterTransitions = (
   const progressMarks = Array.from(
     root.querySelectorAll<HTMLButtonElement>('.progress__mark'),
   );
-  const scrollCue = root.querySelector<HTMLButtonElement>('#scrollCue');
+  const controls = root.querySelector<HTMLElement>('.scene-controls');
+  const up = root.querySelector<HTMLButtonElement>('.chapter-arrow--up');
+  const down = root.querySelector<HTMLButtonElement>('.chapter-arrow--down');
 
-  const copies = chapters.map((chapter, index) =>
-    chapter.querySelector(
-      index === 0
-        ? '.scroll-cue'
-        : '.chapter__title-block, .chapter__final-copy, h2',
-    ),
+  const copies = chapters.map((chapter) =>
+    chapter.querySelector('.chapter__title-block, .chapter__final-copy, h2'),
   );
   let activeIndex = 0;
   let transition: Timeline | undefined;
@@ -82,16 +80,15 @@ export const createChapterTransitions = (
       if (active) mark.setAttribute('aria-current', 'step');
       else mark.removeAttribute('aria-current');
     });
-    // Transfer focus before the outgoing control becomes inert.
-    if (index === 0) {
-      if (progressNav?.contains(document.activeElement))
-        scrollCue?.focus({ preventScroll: true });
-      if (progressNav) setHidden(progressNav, true);
-    } else {
-      if (progressNav) setHidden(progressNav, false);
-      if (document.activeElement === scrollCue)
-        progressMarks[index]?.focus({ preventScroll: true });
-    }
+    // At either end, keep keyboard focus on an available direction.
+    const focus = document.activeElement;
+    const last = index === chapters.length - 1;
+    if (up) up.hidden = index === 0;
+    if (down) down.hidden = last;
+    if (index === 0 && (focus === up || progressNav?.contains(focus)))
+      down?.focus({ preventScroll: true });
+    if (last && focus === down) up?.focus({ preventScroll: true });
+    if (progressNav) setHidden(progressNav, index === 0);
     chapters.forEach((chapter, chapterIndex) => {
       if (chapterIndex !== index) setHidden(chapter, true);
     });
@@ -100,7 +97,7 @@ export const createChapterTransitions = (
   const clearCopy = (element: Element | null) => {
     if (element)
       gsap.set(element, {
-        clearProps: 'opacity,visibility,xPercent,y,scale,clipPath',
+        clearProps: 'opacity,visibility,xPercent',
       });
   };
 
@@ -115,27 +112,19 @@ export const createChapterTransitions = (
     const { scene, atmosphere } = chapterTargets(nextIndex, reducedMotion);
 
     root.dataset.chapter = String(nextIndex);
+    if (controls && !reducedMotion) {
+      controls.dataset.leading = nextIndex > activeIndex ? 'down' : 'up';
+      controls.classList.add('is-changing');
+    }
     onStart(nextIndex);
     next.classList.add('is-active');
     gsap.set(next, { autoAlpha: 1, yPercent: 0 });
     setAccessibilityState(nextIndex);
-    if (nextCopy) {
-      if (nextIndex === 0)
-        gsap.set(nextCopy, {
-          opacity: reducedMotion ? 1 : 0,
-          y: reducedMotion ? 0 : 18,
-          scale: reducedMotion ? 1 : 0.9,
-          clipPath: reducedMotion ? 'none' : 'inset(0 100% 0 0)',
-        });
-      else
-        gsap.set(nextCopy, {
-          autoAlpha: reducedMotion ? 1 : 0,
-          xPercent: reducedMotion ? 0 : -115,
-          y: 0,
-          scale: 1,
-          clipPath: 'none',
-        });
-    }
+    if (nextCopy)
+      gsap.set(nextCopy, {
+        autoAlpha: reducedMotion ? 1 : 0,
+        xPercent: reducedMotion ? 0 : -115,
+      });
     const timeline = gsap.timeline({
       defaults: {
         duration,
@@ -155,61 +144,36 @@ export const createChapterTransitions = (
       },
     });
     transition = timeline;
-    if (previousCopy) {
-      if (activeIndex === 0)
-        timeline.to(
-          previousCopy,
-          {
-            autoAlpha: 0,
-            y: reducedMotion ? 0 : 16,
-            scale: reducedMotion ? 1 : 0.86,
-            clipPath: reducedMotion ? 'none' : 'inset(0 0 0 100%)',
-            duration: reducedMotion ? 0.12 : 0.42,
-          },
-          0,
-        );
-      else
-        timeline.to(
-          previousCopy,
-          {
-            autoAlpha: 0,
-            xPercent: reducedMotion ? 0 : -115,
-            duration: reducedMotion ? 0.12 : 0.48,
-            ease: reducedMotion ? 'power1.out' : 'power3.in',
-          },
-          0,
-        );
-    }
-    if (nextCopy) {
-      if (nextIndex === 0)
-        timeline.to(
-          nextCopy,
-          {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            clipPath: 'inset(0 0% 0 0)',
-            duration: reducedMotion ? 0.12 : 0.58,
-          },
-          reducedMotion ? 0.12 : 0.5,
-        );
-      else
-        timeline.to(
-          nextCopy,
-          {
-            autoAlpha: 1,
-            xPercent: 0,
-            duration: reducedMotion ? 0.12 : 0.6,
-            ease: reducedMotion ? 'power1.out' : 'power3.out',
-          },
-          reducedMotion ? 0.12 : 0.5,
-        );
-    }
+    if (controls && !reducedMotion)
+      timeline.call(() => controls.classList.remove('is-changing'), [], 0.6);
+    if (previousCopy)
+      timeline.to(
+        previousCopy,
+        {
+          autoAlpha: 0,
+          xPercent: reducedMotion ? 0 : -115,
+          duration: reducedMotion ? 0.12 : 0.48,
+          ease: reducedMotion ? 'power1.out' : 'power3.in',
+        },
+        0,
+      );
+    if (nextCopy)
+      timeline.to(
+        nextCopy,
+        {
+          autoAlpha: 1,
+          xPercent: 0,
+          duration: reducedMotion ? 0.12 : 0.6,
+          ease: reducedMotion ? 'power1.out' : 'power3.out',
+        },
+        reducedMotion ? 0.12 : 0.5,
+      );
     timeline.to(state, scene, 0);
     timeline.to(root, atmosphere, 0);
   };
 
-  scrollCue?.addEventListener('click', () => goTo(1), { signal });
+  up?.addEventListener('click', () => goTo(activeIndex - 1), { signal });
+  down?.addEventListener('click', () => goTo(activeIndex + 1), { signal });
   progressMarks.forEach((mark) => {
     mark.addEventListener('click', () => goTo(Number(mark.dataset.target)), {
       signal,
@@ -234,6 +198,7 @@ export const createChapterTransitions = (
       listeners.abort();
       if (!transition) return;
       transition.kill();
+      controls?.classList.remove('is-changing');
       transition = undefined;
       copies.forEach(clearCopy);
       gsap.set(chapters, { clearProps: 'opacity,visibility,yPercent' });

@@ -1,0 +1,208 @@
+.scene-controls {
+  position: absolute;
+  right: var(--shop-right);
+  bottom: var(--chapter-bottom);
+  z-index: 10;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#experience[data-chapter='0'] .scene-controls::before {
+  content: '';
+  position: absolute;
+  inset: auto -48px -48px;
+  height: calc(var(--arrow-size) + 96px);
+  background: radial-gradient(
+    closest-side,
+    rgb(0 4 1 / 82%),
+    rgb(0 4 1 / 54%) 40%,
+    transparent
+  );
+}
+
+.control-label {
+  position: absolute;
+  right: calc(100% + 7px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 3px 6px;
+  background: rgb(3 5 4 / 90%);
+  color: var(--label-color, #94e69a);
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene-controls button:focus-visible .control-label {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .scene-controls button:hover .control-label {
+    opacity: 1;
+  }
+
+  .scene-controls:has(button:hover) button:not(:hover) .control-label {
+    opacity: 0;
+  }
+}
+
+.scene-controls.is-changing .control-label {
+  visibility: hidden;
+}
+
+.chapter-arrows {
+  display: grid;
+  grid-template-rows: repeat(2, var(--arrow-size));
+  gap: 6px;
+}
+
+.chapter-arrow {
+  position: relative;
+  width: var(--arrow-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  filter: drop-shadow(1px 1px 0 #030504) drop-shadow(0 0 2px #030504);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.chapter-arrow--up {
+  --nudge: -4px;
+  --period: 4.6s;
+
+  grid-row: 1;
+}
+
+.chapter-arrow--down {
+  --nudge: 4px;
+  --period: 5.4s;
+
+  grid-row: -2;
+}
+
+.scene-controls svg {
+  display: block;
+  width: 38px;
+  margin: auto;
+  overflow: visible;
+  pointer-events: none;
+  rotate: -4deg;
+}
+
+.chapter-arrow--up svg {
+  rotate: 186deg;
+  scale: 0.94 1;
+}
+
+.chapter-arrow:focus-visible {
+  box-shadow: 0 0 0 7px var(--color-black);
+}
+
+.chapter-arrow:focus-visible,
+.chapter-arrow:active {
+  color: #b6ff8b;
+}
+
+@media (hover: hover) {
+  .chapter-arrow:hover {
+    color: #9aff6b;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-controls svg {
+    transition:
+      translate 160ms ease-out,
+      scale 140ms ease-out;
+  }
+
+  .chapter-arrow:active svg {
+    scale: 0.86;
+  }
+
+  .scene-controls.is-changing svg,
+  #experience:not(.is-introduced) .scene-controls svg {
+    opacity: 0;
+  }
+
+  .scene-controls[data-leading='down'] .chapter-arrow--up,
+  .scene-controls[data-leading='up'] .chapter-arrow--down {
+    --lag: 100ms;
+  }
+
+  .is-introduced .scene-controls:not(.is-changing) path {
+    animation: marker-stroke var(--duration) cubic-bezier(0.45, 0, 0.27, 1)
+      calc(var(--start) + var(--lag, 0ms)) backwards;
+  }
+
+  .chapter-arrow__stem {
+    --start: 0ms;
+    --duration: 235ms;
+    --cut: inset(0 0 100% 0);
+  }
+
+  .chapter-arrow__left {
+    --start: 245ms;
+    --duration: 125ms;
+    --cut: inset(0 100% 0 0);
+  }
+
+  .chapter-arrow__right {
+    --start: 345ms;
+    --duration: 155ms;
+    --cut: inset(0 0 0 100%);
+  }
+
+  .is-introduced .scene-controls:not(.is-changing) g {
+    animation: marker-glitch var(--period) steps(1, end)
+      calc(500ms + var(--lag, 0ms)) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .scene-controls button:hover svg {
+    translate: 0 var(--nudge);
+  }
+}
+
+@keyframes marker-stroke {
+  from {
+    clip-path: var(--cut) fill-box;
+  }
+
+  to {
+    clip-path: inset(0) fill-box;
+  }
+}
+
+@keyframes marker-glitch {
+  0% {
+    transform: translateX(3px) skewX(-5deg);
+    filter: drop-shadow(-6px 0 #ff319a) drop-shadow(3px 0 #31ff73);
+  }
+
+  1.1% {
+    transform: translateX(-3px) skewX(3deg);
+    filter: drop-shadow(4px 0 #ff319a);
+  }
+
+  62% {
+    transform: translateY(3px) skewX(7deg);
+    filter: drop-shadow(5px 0 #ff319a) drop-shadow(-2px 0 #31ff73);
+  }
+
+  63.2% {
+    transform: translateY(-2px);
+    filter: none;
+  }
+
+  2.4%,
+  64%,
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
