@@ -2,15 +2,31 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
+import { checkMergeMessage } from './merge-message.mjs';
 
 const gh = (args, payload) =>
   JSON.parse(
     execFileSync('gh', args, {
       input: JSON.stringify(payload),
       encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
       stdio: ['pipe', 'pipe', 'inherit'],
     }),
   );
+
+function readCommits(pr, github) {
+  // Compare the checked revisions, even when the PR branch isn't local.
+  const pages = github([
+    'api',
+    `repos/{owner}/{repo}/compare/${pr.baseRefOid}...${pr.headRefOid}?per_page=100`,
+    '--paginate',
+    '--slurp',
+  ]);
+  return pages
+    .flatMap((page) => page.commits)
+    .filter(({ parents }) => parents.length < 2)
+    .map(({ commit }) => commit.message);
+}
 
 function checkReady(pr) {
   if (pr.state !== 'OPEN' || pr.isDraft || pr.baseRefName !== 'master')
@@ -98,19 +114,18 @@ export async function merge(args, github = gh) {
     'title,state,isDraft,baseRefName,baseRefOid,headRefOid,isCrossRepository,mergeStateStatus,statusCheckRollup',
   ]);
   checkReady(pr);
-  const subject = `${pr.title} (#${number})`;
   const body =
     values['body-file'] === undefined
       ? ''
       : readFileSync(values['body-file'], 'utf8')
           .replaceAll('\r\n', '\n')
           .trimEnd();
-  const message = body ? `${subject}\n\n${body}` : subject;
-  console.log(message);
-  execFileSync('node_modules/.bin/commitlint', [], {
-    input: message + '\n',
-    stdio: ['pipe', 'inherit', 'inherit'],
-  });
+  const { subject, message } = checkMergeMessage(
+    pr.title,
+    number,
+    () => readCommits(pr, github),
+    body,
+  );
   if (values['dry-run']) {
     console.log(`Dry run passed for ${pr.headRefOid}. No merge requested.`);
     return;

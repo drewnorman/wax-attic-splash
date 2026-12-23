@@ -122,9 +122,30 @@ just merge 11
 
 The helper checks that the PR targets `master`, is ready to merge, and has
 passed its checks, including Firebase Preview for same-repository PRs.
-It runs Commitlint on the PR title with ` (#11)` appended and defaults to an
-empty body. To include a body, add `--body-file path/to/body.txt` to both
-commands. Keep each line within 100 characters.
+It keeps the individual commits so Release Please can use them for the
+changelog and version bump. A PR titled `feat(ui): add chapter controls`
+merges as `chore(merge): add chapter controls (#11)` to avoid a second
+changelog entry. Release PRs keep their `chore(master): release X.Y.Z` title
+with the PR number appended.
+
+CI and `just merge` lint both the original title and the proposed merge
+message. If the title implies a release, at least one non-merge commit
+introduced by the PR must support that version bump or a larger one.
+
+| PR title marker            | Minimum bump | Example qualifying commit                |
+| -------------------------- | ------------ | ---------------------------------------- |
+| `fix:`, `perf:`, `revert:` | Patch        | `fix: include the shop link`             |
+| `feat:`                    | Minor        | `feat(ui): add chapter arrows`           |
+| `!` before the colon       | Major        | `refactor(api)!: remove legacy controls` |
+
+A `BREAKING CHANGE:` or `BREAKING-CHANGE:` footer on an individual commit
+also qualifies for a major bump. If the check fails, correct the PR title
+or the commit that introduces the change.
+
+The merge body defaults to empty. To include one, add
+`--body-file path/to/body.txt` to both commands. Keep each line within 100
+characters and leave release notes and breaking changes on the individual
+commits.
 
 Each invocation reads the current PR. The merge request requires the exact
 head revision checked in that invocation and preserves the individual commits.
