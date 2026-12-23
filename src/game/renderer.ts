@@ -1,7 +1,6 @@
-import * as THREE from 'three';
 import type { ChapterState, AmbientState, Timeline } from './state';
 import type { QualityTier } from './quality';
-import { QUALITY_TIERS } from './quality';
+import { createFrameClock, createQualitySampler } from './quality';
 import type { BootAssets } from './loader';
 import { createRenderScene } from './renderer/scene';
 import { createRenderInteraction } from './renderer/interaction';
@@ -25,19 +24,9 @@ export const createRenderer = async (
     ambientTimelines,
   );
   const frame = createSceneFrame(scene, state, ambient);
-  const timer = new THREE.Timer();
-  timer.connect(document);
-  let visible = !document.hidden;
+  const clock = createFrameClock();
+  const sampler = createQualitySampler();
   let viewportScale = 1;
-  let sampleAfter = 0;
-  let sampleTotal = 0;
-  let sampleCount = 0;
-
-  const resetSample = (start = performance.now() + 1000) => {
-    sampleAfter = start;
-    sampleTotal = 0;
-    sampleCount = 0;
-  };
 
   const resize = () => {
     const width = window.innerWidth;
@@ -54,7 +43,7 @@ export const createRenderer = async (
     viewportScale = width < 720 ? 0.82 : 1;
     scene.finalEffects?.resize();
     cubeFire.resize();
-    resetSample();
+    sampler.reset();
   };
 
   const setQuality = (next: QualityTier) => {
@@ -64,38 +53,6 @@ export const createRenderer = async (
     depthField.setQuality(next);
     scene.finalEffects?.setQuality(next);
     resize();
-  };
-
-  const sampleQuality = (delta: number) => {
-    const now = performance.now();
-    if (!root.classList.contains('is-introduced')) {
-      resetSample(now + 1000);
-      return;
-    }
-    if (now < sampleAfter) return;
-    sampleTotal += delta * 1000;
-    sampleCount++;
-    if (now - sampleAfter < 2000) return;
-    const average = sampleTotal / sampleCount;
-    const next =
-      settings.quality.name === 'high' && average > 20
-        ? QUALITY_TIERS.medium
-        : settings.quality.name === 'medium' && average > 28
-          ? QUALITY_TIERS.low
-          : null;
-    if (next) {
-      setQuality(next);
-      onQualityDowngrade?.(next);
-    }
-    resetSample(now);
-  };
-
-  const onVisibilityChange = () => {
-    visible = !document.hidden;
-    if (visible) {
-      timer.reset();
-      resetSample();
-    }
   };
 
   const setChapter = (index: number) => {
@@ -112,23 +69,38 @@ export const createRenderer = async (
     resize();
   };
 
-  resize();
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  renderer.setAnimationLoop(() => {
-    if (!visible) return;
-    timer.update();
-    const delta = Math.min(timer.getDelta(), 0.05);
-    sampleQuality(delta);
+  const render = (now: number) => {
+    if (
+      settings.quality.name !== 'low' &&
+      root.classList.contains('is-introduced')
+    ) {
+      const next = sampler.sample(now, settings.quality);
+      if (next) {
+        setQuality(next);
+        onQualityDowngrade?.(next);
+      }
+    }
+    const delta = clock.tick(now, settings.quality);
+    if (delta === null) return;
     ambient.sceneTime += delta * ambient.timeScale;
     const interaction = controls.update(delta, state.headOpacity < 0.5);
     frame.update(delta, interaction, viewportScale, settings.reducedMotion);
     renderer.render(scene.world, camera);
-  });
+  };
+
+  const onVisibilityChange = () => {
+    clock.reset();
+    sampler.reset();
+    renderer.setAnimationLoop(document.hidden ? null : render);
+  };
+
+  resize();
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  onVisibilityChange();
 
   const destroy = () => {
     document.removeEventListener('visibilitychange', onVisibilityChange);
     renderer.setAnimationLoop(null);
-    timer.dispose();
     controls.dispose();
     scene.dispose();
   };

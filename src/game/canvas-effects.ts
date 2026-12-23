@@ -6,7 +6,7 @@ import type {
   SmokeParticle,
 } from './state';
 import type { QualityTier } from './quality';
-import { QUALITY_TIERS } from './quality';
+import { createFrameClock, QUALITY_TIERS } from './quality';
 import { createShopBurn } from './shop-burn';
 
 export const createOverlayParticles = (
@@ -46,6 +46,8 @@ export const createOverlayParticles = (
   let frameId = 0;
   let reducedMotion = false;
   let running = false;
+  let lastSceneTime = Number.NaN;
+  let lastChapter = -1;
   let quality = QUALITY_TIERS.high;
 
   const resize = () => {
@@ -57,12 +59,15 @@ export const createOverlayParticles = (
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    lastSceneTime = Number.NaN;
     if (reducedMotion) renderOnce();
   };
 
   const renderOnce = () => {
     context.clearRect(0, 0, width, height);
     const chapter = Math.round(state.fieldForm);
+    lastSceneTime = ambient.sceneTime;
+    lastChapter = chapter;
     const visibleCount = [74, 112, 190, 58][chapter] ?? 74;
     const damage = [0.18, 0.42, 1, 0.14][chapter] ?? 0.18;
     const time = reducedMotion ? 0 : ambient.sceneTime;
@@ -100,7 +105,11 @@ export const createOverlayParticles = (
       frameId = 0;
       return;
     }
-    renderOnce();
+    if (
+      lastSceneTime !== ambient.sceneTime ||
+      lastChapter !== Math.round(state.fieldForm)
+    )
+      renderOnce();
     frameId = window.requestAnimationFrame(render);
   };
   const start = () => {
@@ -176,7 +185,7 @@ export const createBurnLayer = (
   let reducedMotion = false;
   let quality = QUALITY_TIERS.high;
   let frameId = 0;
-  let lastTime = performance.now();
+  const clock = createFrameClock();
   const stampLifetime = 1350;
   const smokeSprite = document.createElement('canvas');
   smokeSprite.width = 96;
@@ -312,9 +321,12 @@ export const createBurnLayer = (
   };
 
   const renderSmoke = (now: number) => {
-    const elapsed = Math.max(0, (now - lastTime) / 1000);
-    const delta = Math.min(elapsed, 0.05);
-    lastTime = now;
+    frameId = 0;
+    const delta = clock.tick(now, quality);
+    if (delta === null) {
+      schedule();
+      return;
+    }
     redrawScars(now);
     smokeContext.clearRect(0, 0, width, height);
     for (let index = smoke.length - 1; index >= 0; index -= 1) {
@@ -339,13 +351,12 @@ export const createBurnLayer = (
       );
     }
     smokeContext.globalAlpha = 1;
-    frameId = 0;
-    if ((stamps.length || smoke.length) && !document.hidden) schedule();
+    if (stamps.length || smoke.length) schedule();
+    else clock.reset();
   };
 
   const schedule = () => {
     if (frameId || document.hidden || (!stamps.length && !smoke.length)) return;
-    lastTime = performance.now();
     frameId = window.requestAnimationFrame(renderSmoke);
   };
 
@@ -358,6 +369,7 @@ export const createBurnLayer = (
     pause: () => {
       if (frameId) window.cancelAnimationFrame(frameId);
       frameId = 0;
+      clock.reset();
     },
     setQuality: (next: QualityTier) => {
       quality = next;
@@ -368,6 +380,7 @@ export const createBurnLayer = (
       if (active) {
         shopBurn?.clear();
         smoke.splice(0);
+        smokeContext.clearRect(0, 0, width, height);
       }
       schedule();
     },
