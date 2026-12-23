@@ -160,6 +160,7 @@ test.describe('touch with reduced motion', () => {
   });
 
   test('a swipe navigates, a hold burns, and a tap shops', async ({ page }) => {
+    await page.clock.install();
     await start(page);
     const root = page.locator('main');
     await expect
@@ -178,8 +179,12 @@ test.describe('touch with reduced motion', () => {
           type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x: 185, y }],
       });
 
+    // Software rendering can delay the first move past the hold threshold.
+    await page.clock.pauseAt(new Date(Date.now() + 5000));
     await touch('touchStart', 600);
+    await page.clock.fastForward(50);
     await touch('touchMove', 550);
+    await page.clock.resume();
     await touch('touchMove', 440);
     await touch('touchMove', 340);
     await touch('touchEnd');
