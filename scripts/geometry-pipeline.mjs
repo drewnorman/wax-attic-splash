@@ -3,9 +3,13 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 
-export const MORPH_FILE = 'head-morph-v1.bin';
-export const HEAD_FILE = 'trimmed-head-v1.bin';
-const VERSION = 1;
+import {
+  createBaseMorphGeometry,
+  GEOMETRY_VERSIONS,
+} from '../src/game/geometry-format.ts';
+
+export const MORPH_FILE = `head-morph-v${GEOMETRY_VERSIONS.WMOR}.bin`;
+export const HEAD_FILE = `trimmed-head-v${GEOMETRY_VERSIONS.WHED}.bin`;
 
 const fitHeadReference = (geometry) => {
   const fitted = geometry.clone();
@@ -83,7 +87,7 @@ const writeBinary = async (output, magic, count, arrays) => {
     headerBytes + arrays.reduce((sum, array) => sum + array.byteLength, 0),
   );
   buffer.write(magic, 0, 4, 'ascii');
-  buffer.writeUInt32LE(VERSION, 4);
+  buffer.writeUInt32LE(GEOMETRY_VERSIONS[magic], 4);
   buffer.writeUInt32LE(count, 8);
   let offset = headerBytes;
   arrays.forEach((array, index) => {
@@ -97,27 +101,7 @@ const writeBinary = async (output, magic, count, arrays) => {
   await writeFile(output, buffer);
 };
 
-export const generateGeometry = async (outputDirectory) => {
-  const root = path.resolve(import.meta.dirname, '..');
-  const obj = await readFile(
-    path.join(root, 'src/assets/source/geometry/human-head-basemesh.obj'),
-    'utf8',
-  );
-  const object = new OBJLoader().parse(obj);
-  let source;
-  object.traverse((child) => {
-    if (!source && child instanceof THREE.Mesh) source = child.geometry;
-  });
-  if (!source) throw new Error('The head OBJ did not contain a mesh.');
-  const fitted = fitHeadReference(source);
-  const box = new THREE.BoxGeometry(
-    2.24,
-    2.24,
-    2.24,
-    14,
-    14,
-    14,
-  ).toNonIndexed();
+export const sampleMorph = (fitted, box) => {
   const positions = box.getAttribute('position');
   const head = new Float32Array(positions.array.length);
   const seeds = new Float32Array(positions.count);
@@ -143,12 +127,30 @@ export const generateGeometry = async (outputDirectory) => {
         ),
       ) % 1;
   }
+  return { head, seeds };
+};
+
+export const generateGeometry = async (outputDirectory) => {
+  const root = path.resolve(import.meta.dirname, '..');
+  const obj = await readFile(
+    path.join(root, 'src/assets/source/geometry/human-head-basemesh.obj'),
+    'utf8',
+  );
+  const object = new OBJLoader().parse(obj);
+  let source;
+  object.traverse((child) => {
+    if (!source && child instanceof THREE.Mesh) source = child.geometry;
+  });
+  if (!source) throw new Error('The head OBJ did not contain a mesh.');
+  const fitted = fitHeadReference(source);
+  const box = createBaseMorphGeometry();
+  const { head, seeds } = sampleMorph(fitted, box);
   const trimmed = trimHeadAtJaw(fitted);
   await mkdir(outputDirectory, { recursive: true });
   await writeBinary(
     path.join(outputDirectory, MORPH_FILE),
     'WMOR',
-    positions.count,
+    seeds.length,
     [head, seeds],
   );
   await writeBinary(
@@ -161,4 +163,5 @@ export const generateGeometry = async (outputDirectory) => {
       trimmed.getAttribute('uv').array,
     ],
   );
+  return fitted;
 };

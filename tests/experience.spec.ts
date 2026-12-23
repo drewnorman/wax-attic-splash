@@ -325,7 +325,7 @@ test('a stalled finale model never blocks a direct jump or a return visit', asyn
 });
 
 for (const pattern of [
-  '**/head-morph-v1*.bin',
+  '**/head-morph-v2*.bin',
   '**/wax-texture*.webp',
   '**/grunge-pressing*.webp',
 ]) {

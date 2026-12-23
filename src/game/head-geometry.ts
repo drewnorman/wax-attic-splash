@@ -1,9 +1,14 @@
 import * as THREE from 'three';
-import morphGeometryUrl from '../assets/generated/head-morph-v1.bin?url';
+import morphGeometryUrl from '../assets/generated/head-morph-v2.bin?url';
 import headGeometryUrl from '../assets/generated/trimmed-head-v1.bin?url';
 
-const VERSION = 1;
-const MORPH_VERTEX_COUNT = 7056;
+import {
+  createBaseMorphGeometry,
+  expandMorphGeometry,
+  parseArrays,
+  parseMorphGeometry,
+} from './geometry-format';
+
 const HEAD_TIMEOUT_MS = 8000;
 
 const proceduralHeadTarget = (direction: THREE.Vector3) => {
@@ -39,9 +44,6 @@ const proceduralHeadTarget = (direction: THREE.Vector3) => {
   return new THREE.Vector3(shapedX, y, z);
 };
 
-const createBaseMorphGeometry = () =>
-  new THREE.BoxGeometry(2.24, 2.24, 2.24, 14, 14, 14).toNonIndexed();
-
 export const createProceduralMorphGeometry = () => {
   const geometry = createBaseMorphGeometry();
   const position = geometry.getAttribute('position');
@@ -58,10 +60,7 @@ export const createProceduralMorphGeometry = () => {
         ),
       ) % 1;
   }
-  geometry.setAttribute('aHead', new THREE.BufferAttribute(heads, 3));
-  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
-  geometry.computeBoundingSphere();
-  return geometry;
+  return expandMorphGeometry(geometry, heads, seeds);
 };
 
 const loadBinary = async (url: string, signal: AbortSignal) => {
@@ -71,66 +70,8 @@ const loadBinary = async (url: string, signal: AbortSignal) => {
   return response.arrayBuffer();
 };
 
-const parseArrays = (
-  buffer: ArrayBuffer,
-  magic: string,
-  itemSizes: number[],
-) => {
-  const headerBytes = 12 + itemSizes.length * 4;
-  if (buffer.byteLength < headerBytes)
-    throw new Error('Geometry header is truncated.');
-  const bytes = new Uint8Array(buffer);
-  const actualMagic = String.fromCharCode(...bytes.subarray(0, 4));
-  const view = new DataView(buffer);
-  const version = view.getUint32(4, true);
-  const count = view.getUint32(8, true);
-  if (actualMagic !== magic || version !== VERSION || count === 0)
-    throw new Error('Geometry header is invalid.');
-  const lengths = itemSizes.map((_, index) =>
-    view.getUint32(12 + index * 4, true),
-  );
-  itemSizes.forEach((itemSize, index) => {
-    if (lengths[index] !== count * itemSize * Float32Array.BYTES_PER_ELEMENT)
-      throw new Error('Geometry array length is invalid.');
-  });
-  if (
-    headerBytes + lengths.reduce((sum, length) => sum + length, 0) !==
-    buffer.byteLength
-  )
-    throw new Error('Geometry file length is invalid.');
-  let offset = headerBytes;
-  const arrays = lengths.map((length) => {
-    const array = new Float32Array(length / Float32Array.BYTES_PER_ELEMENT);
-    for (let index = 0; index < array.length; index += 1)
-      array[index] = view.getFloat32(
-        offset + index * Float32Array.BYTES_PER_ELEMENT,
-        true,
-      );
-    offset += length;
-    for (const value of array)
-      if (!Number.isFinite(value))
-        throw new Error('Geometry contains non-finite values.');
-    return array;
-  });
-  return { count, arrays };
-};
-
-export const loadMorphGeometry = async (signal: AbortSignal) => {
-  const { count, arrays } = parseArrays(
-    await loadBinary(morphGeometryUrl, signal),
-    'WMOR',
-    [3, 1],
-  );
-  if (count !== MORPH_VERTEX_COUNT)
-    throw new Error('Morph vertex count is invalid.');
-  const geometry = createBaseMorphGeometry();
-  if (geometry.getAttribute('position').count !== count)
-    throw new Error('Morph topology does not match the runtime box.');
-  geometry.setAttribute('aHead', new THREE.BufferAttribute(arrays[0], 3));
-  geometry.setAttribute('aSeed', new THREE.BufferAttribute(arrays[1], 1));
-  geometry.computeBoundingSphere();
-  return geometry;
-};
+export const loadMorphGeometry = async (signal: AbortSignal) =>
+  parseMorphGeometry(await loadBinary(morphGeometryUrl, signal));
 
 const loadHeadGeometry = async (signal: AbortSignal) => {
   const { count, arrays } = parseArrays(
