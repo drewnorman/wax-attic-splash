@@ -1,0 +1,218 @@
+#experience .shop-link {
+  position: absolute;
+  z-index: 21;
+  top: var(--shop-top);
+  right: max(clamp(1.35rem, 5vw, 4.5rem), env(safe-area-inset-right));
+  display: grid;
+  width: var(--shop-width);
+  min-height: var(--shop-height);
+  cursor: pointer;
+  color: var(--color-black);
+  font: 700 var(--shop-font-size) / 1 var(--font-body);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  opacity: 1;
+  transform: rotate(-2deg);
+}
+
+.shop-link:hover ~ .burn-cursor {
+  opacity: 0;
+}
+
+.shop-link__tape {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5ch;
+  pointer-events: none;
+  background: #22f932;
+  clip-path: polygon(
+    0 5%,
+    38% 2%,
+    69% 5%,
+    99% 0,
+    98% 35%,
+    100% 59%,
+    98% 96%,
+    60% 98%,
+    27% 95%,
+    1% 100%,
+    2% 72%,
+    0 58%,
+    2% 41%
+  );
+}
+
+.shop-link__words {
+  position: relative;
+}
+
+.shop-link__slime {
+  position: absolute;
+  width: 110%;
+  height: 1.6em;
+  left: -5%;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: visible;
+  opacity: 0;
+}
+
+/* Inset the ink to keep the torn green edge when the tape reverses. */
+.shop-link__tape::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  background: var(--tape-face, transparent);
+  clip-path: inherit;
+  content: '';
+}
+
+/* Keep the heaviest wear at the ends, clear of the lettering. */
+.shop-link__tape::after {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: url('../assets/media/grunge-pressing.webp') 50% 72% / 130% auto;
+  filter: grayscale(1) contrast(2.1);
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg, #000, #0005 30% 70%, #000);
+  opacity: 0.32;
+  content: '';
+}
+
+.shop-link:is(:hover, :focus-visible, :active, .is-burn-hit)
+  .shop-link__tape::after {
+  opacity: 0;
+}
+
+.shop-link:is(:focus-visible, :active) .shop-link__tape {
+  --tape-face: var(--color-black);
+
+  color: var(--color-primary);
+}
+
+#experience .shop-link:focus-visible {
+  outline-color: var(--color-primary);
+  box-shadow: 0 0 0 7px var(--color-black);
+}
+
+@media (hover: hover) {
+  .shop-link:is(:hover, :focus-visible) .shop-link__text {
+    opacity: 0;
+  }
+
+  .shop-link:is(:hover, :focus-visible) .shop-link__slime {
+    opacity: 1;
+  }
+
+  .shop-link:hover .shop-link__tape {
+    --tape-face: var(--color-black);
+
+    color: var(--color-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-introduced:not(.is-burning)
+    .shop-link:not(:hover, :focus, :active, .is-burn-hit) {
+    animation: shop-glow 9s ease-in-out infinite;
+
+    & .shop-link__tape {
+      animation: shop-jiggle 9s ease-in-out infinite;
+    }
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shop-link__tape,
+  .shop-link__arrow {
+    transition: transform 140ms steps(3, end);
+  }
+
+  .shop-link:is(:hover, :focus-visible) .shop-link__tape {
+    transform: rotate(4deg) skewX(-5deg) scale(1.06);
+  }
+
+  .shop-link:is(:hover, :focus-visible) .shop-link__arrow {
+    transform: translateX(0.25em);
+  }
+
+  .shop-link__fill {
+    transform: translateY(-72px);
+  }
+
+  .shop-link__drips {
+    transform-origin: 0 33px;
+    transform: scaleY(0);
+  }
+
+  .shop-link:is(:hover, :focus-visible) .shop-link__fill {
+    transform: translateY(0);
+    transition: transform 840ms 80ms cubic-bezier(0.28, 0.1, 0.5, 1);
+  }
+
+  .shop-link:is(:hover, :focus-visible) .shop-link__drips {
+    transform: scaleY(1);
+    transition: transform 360ms 570ms cubic-bezier(0.4, 0, 0.45, 1.35);
+  }
+
+  .shop-link:active .shop-link__tape {
+    transform: scale(0.97);
+  }
+}
+
+@media screen and (width <= 850px) {
+  #experience .shop-link {
+    right: var(--shop-right);
+  }
+}
+
+@keyframes shop-jiggle {
+  0%,
+  45%,
+  52%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  46.3% {
+    rotate: 6.5deg;
+    translate: -0.09em 0.08em;
+    scale: 1.09;
+  }
+
+  47.7% {
+    rotate: -3.8deg;
+    translate: 0.07em 0.09em;
+    scale: 1.05;
+  }
+
+  49% {
+    rotate: 4deg;
+    translate: -0.05em -0.07em;
+    scale: 1.06;
+  }
+
+  50.4% {
+    rotate: -1.5deg;
+    translate: 0.04em 0;
+    scale: 1.02;
+  }
+}
+
+@keyframes shop-glow {
+  0%,
+  45%,
+  52%,
+  100% {
+    filter: none;
+  }
+
+  46.5% {
+    filter: brightness(1.25) drop-shadow(0 0 0.45em var(--color-primary));
+  }
+}

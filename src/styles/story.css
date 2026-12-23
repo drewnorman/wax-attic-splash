@@ -1,3 +1,9 @@
+#experience[data-chapter='0'] .chapter,
+#experience[data-chapter='1'] .chapter,
+#experience[data-chapter='3'] .chapter {
+  color: var(--color-primary);
+}
+
 .story,
 .chapter {
   position: absolute;
@@ -35,94 +41,6 @@
   letter-spacing: 0;
   pointer-events: auto;
   will-change: filter, opacity, transform;
-}
-
-.stage-indicator {
-  position: absolute;
-  z-index: 2;
-  left: calc(clamp(1.35rem, 5vw, 4.5rem) - 0.58rem);
-  bottom: calc(clamp(1.35rem, 5vw, 4.5rem) + clamp(3.1rem, 8.9vw, 8rem) + 1rem);
-  display: flex;
-  gap: clamp(0.38rem, 0.9vw, 0.72rem);
-  margin: 0;
-  padding: 0.52rem 0.64rem 0.48rem;
-  color: var(--color-primary);
-  border: 1px solid transparent;
-  background: transparent;
-  box-shadow: none;
-  font-size: clamp(1.25rem, 2.25vw, 1.85rem);
-  opacity: 0;
-  pointer-events: auto;
-  transform: translateX(-1.2rem);
-  transition:
-    opacity 420ms steps(5, end),
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  animation: stage-indicator-idle 4.6s ease-in-out infinite alternate;
-}
-
-#experience[data-chapter='2'] .stage-indicator {
-  border-color: rgb(166 255 176 / 16%);
-  background: linear-gradient(
-    92deg,
-    rgb(1 5 3 / 84%),
-    rgb(6 14 8 / 58%) 72%,
-    transparent
-  );
-  box-shadow:
-    0 0 0.8rem rgb(15 237 25 / 9%),
-    inset 0 0 0.7rem rgb(15 237 25 / 5%);
-  clip-path: polygon(
-    2% 7%,
-    98% 0,
-    95% 28%,
-    100% 55%,
-    96% 94%,
-    3% 100%,
-    0 64%,
-    4% 36%
-  );
-}
-
-#experience:not([data-chapter='0']) .stage-indicator {
-  opacity: 1;
-  transform: none;
-}
-
-.stage-indicator span {
-  opacity: 0.28;
-  transition:
-    color 220ms steps(3, end),
-    filter 220ms steps(3, end),
-    opacity 220ms steps(3, end),
-    transform 220ms steps(3, end);
-}
-
-#experience[data-chapter='1'] .stage-indicator span:nth-child(-n + 3),
-#experience[data-chapter='2'] .stage-indicator span:nth-child(-n + 6),
-#experience[data-chapter='3'] .stage-indicator span:nth-child(-n + 9) {
-  color: var(--stage-glyph-color, var(--color-primary));
-  opacity: 0.96;
-  filter: var(
-    --stage-glyph-filter,
-    drop-shadow(0 0 0.42rem rgb(15 237 25 / 58%))
-  );
-  animation: stage-glyph-shimmer 2.8s ease-in-out infinite alternate;
-}
-
-.stage-indicator span:nth-child(3n + 2) {
-  animation-delay: -0.9s;
-}
-
-.stage-indicator span:nth-child(3n + 3) {
-  animation-delay: -1.8s;
-}
-
-.stage-indicator:hover span {
-  transform: translateY(-0.12rem);
-}
-
-.stage-indicator:hover span:nth-child(3n + 2) {
-  transform: translateY(0.1rem);
 }
 
 .chapter__sigil-strip span {
@@ -267,220 +185,67 @@
   content: '';
 }
 
-.scroll-cue {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: clamp(1.4rem, 3vw, 2.3rem);
-  position: relative;
-  padding: 0.75rem 1.08rem;
-  border: 1px solid rgb(190 255 195 / 30%);
-  color: rgb(218 255 219 / 94%);
-  background: linear-gradient(
-    96deg,
-    rgb(2 10 4 / 90%),
-    rgb(4 22 8 / 72%) 76%,
-    rgb(8 38 12 / 24%)
-  );
-  box-shadow:
-    0 0 1rem rgb(15 237 25 / 14%),
-    inset 0 0 0.75rem rgb(20 255 42 / 8%);
-  cursor: pointer;
-  font-size: clamp(0.96rem, 1.35vw, 1.16rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.065em;
-  pointer-events: auto;
-  text-transform: lowercase;
-  opacity: 0;
-  transform: translateY(1rem);
-  clip-path: inset(0 100% 0 0);
-  will-change: clip-path, filter, opacity, transform;
-}
-
 .chapter[data-index='0'] {
   justify-items: center;
-}
-
-.chapter[data-index='0'] .scroll-cue {
-  margin-top: 0;
-}
-
-#experience.is-introduced .scroll-cue {
-  animation:
-    cue-intro 760ms steps(7, end) forwards,
-    cue-idle-glow 3.8s 1.25s ease-in-out infinite alternate;
-}
-
-.scroll-cue__copy--touch {
-  display: none;
 }
 
 .chapter__final-copy {
   width: min(48vw, 38rem);
 }
 
-#experience .shop-link {
-  position: absolute;
-  z-index: 21;
-  top: var(--shop-top);
-  right: max(clamp(1.35rem, 5vw, 4.5rem), env(safe-area-inset-right));
-  display: grid;
-  width: var(--shop-width);
-  min-height: var(--shop-height);
-  cursor: pointer;
-  color: var(--color-black);
-  font: 700 var(--shop-font-size) / 1 var(--font-body);
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  opacity: 1;
-  transform: rotate(-2deg);
-}
-
-.shop-link:hover ~ .burn-cursor {
-  opacity: 0;
-}
-
-.shop-link__tape {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5ch;
-  pointer-events: none;
-  background: #22f932;
-  clip-path: polygon(
-    0 5%,
-    38% 2%,
-    69% 5%,
-    99% 0,
-    98% 35%,
-    100% 59%,
-    98% 96%,
-    60% 98%,
-    27% 95%,
-    1% 100%,
-    2% 72%,
-    0 58%,
-    2% 41%
+.chapter[data-index='1'],
+.chapter[data-index='2'],
+.chapter[data-index='3'] {
+  padding-bottom: calc(
+    max(clamp(1.35rem, 5vw, 4.5rem), env(safe-area-inset-bottom)) +
+      clamp(2.25rem, 4.2vw, 3.2rem) + 0.85rem
   );
 }
 
-.shop-link__words {
-  position: relative;
-}
-
-.shop-link__slime {
-  position: absolute;
-  width: 110%;
-  height: 1.6em;
-  left: -5%;
-  top: 50%;
-  transform: translateY(-50%);
-  overflow: visible;
-  opacity: 0;
-}
-
-/* Inset the ink to keep the torn green edge when the tape reverses. */
-.shop-link__tape::before {
-  position: absolute;
-  z-index: -1;
-  inset: 2px;
-  background: var(--tape-face, transparent);
-  clip-path: inherit;
-  content: '';
-}
-
-/* Keep the heaviest wear at the ends, clear of the lettering. */
-.shop-link__tape::after {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  background: url('../assets/media/grunge-pressing.webp') 50% 72% / 130% auto;
-  filter: grayscale(1) contrast(2.1);
-  mix-blend-mode: multiply;
-  mask-image: linear-gradient(90deg, #000, #0005 30% 70%, #000);
-  opacity: 0.32;
-  content: '';
-}
-
-.shop-link:is(:hover, :focus-visible, :active, .is-burn-hit)
-  .shop-link__tape::after {
-  opacity: 0;
-}
-
-.shop-link:is(:focus-visible, :active) .shop-link__tape {
-  --tape-face: var(--color-black);
-
-  color: var(--color-primary);
-}
-
-#experience .shop-link:focus-visible {
-  outline-color: var(--color-primary);
-  box-shadow: 0 0 0 7px var(--color-black);
-}
-
-@media (hover: hover) {
-  .shop-link:is(:hover, :focus-visible) .shop-link__text {
-    opacity: 0;
+@media screen and (width <= 720px) {
+  .chapter {
+    padding-right: 3.8rem;
+    padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
   }
 
-  .shop-link:is(:hover, :focus-visible) .shop-link__slime {
-    opacity: 1;
+  .chapter[data-index='0'] {
+    padding-right: 1.35rem;
   }
 
-  .shop-link:hover .shop-link__tape {
-    --tape-face: var(--color-black);
+  .chapter h1,
+  .chapter h2 {
+    font-size: clamp(2.1rem, 12.5vw, 4rem);
+  }
 
-    color: var(--color-primary);
+  .chapter[data-index='1'] h2 {
+    font-size: clamp(1.2rem, 5.8vw, 2rem);
+  }
+
+  .chapter[data-index='2'] h2 {
+    font-size: clamp(1.48rem, 7.15vw, 2.5rem);
+  }
+
+  .chapter[data-index='3'] h2 {
+    font-size: clamp(1.05rem, 5.25vw, 1.78rem);
+  }
+
+  .chapter[data-index='1'],
+  .chapter[data-index='2'],
+  .chapter[data-index='3'] {
+    padding-bottom: calc(var(--mobile-edge-inset) + 3rem);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .is-introduced:not(.is-burning)
-    .shop-link:not(:hover, :focus, :active, .is-burn-hit) {
-    animation: shop-glow 9s ease-in-out infinite;
-
-    & .shop-link__tape {
-      animation: shop-jiggle 9s ease-in-out infinite;
-    }
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .shop-link__tape,
-  .shop-link__arrow {
-    transition: transform 140ms steps(3, end);
+@keyframes sigil-pulse {
+  0% {
+    transform: translateY(0) rotate(-2deg) scale(0.96);
   }
 
-  .shop-link:is(:hover, :focus-visible) .shop-link__tape {
-    transform: rotate(4deg) skewX(-5deg) scale(1.06);
+  50% {
+    transform: translate(0.04rem, -0.04rem) rotate(3deg) scale(1.14);
   }
 
-  .shop-link:is(:hover, :focus-visible) .shop-link__arrow {
-    transform: translateX(0.25em);
-  }
-
-  .shop-link__fill {
-    transform: translateY(-72px);
-  }
-
-  .shop-link__drips {
-    transform-origin: 0 33px;
-    transform: scaleY(0);
-  }
-
-  .shop-link:is(:hover, :focus-visible) .shop-link__fill {
-    transform: translateY(0);
-    transition: transform 840ms 80ms cubic-bezier(0.28, 0.1, 0.5, 1);
-  }
-
-  .shop-link:is(:hover, :focus-visible) .shop-link__drips {
-    transform: scaleY(1);
-    transition: transform 360ms 570ms cubic-bezier(0.4, 0, 0.45, 1.35);
-  }
-
-  .shop-link:active .shop-link__tape {
-    transform: scale(0.97);
+  100% {
+    transform: translate(-0.03rem, 0.02rem) rotate(-1deg) scale(1.04);
   }
 }

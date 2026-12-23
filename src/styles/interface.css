@@ -111,3 +111,20 @@
 #experience.is-fallback #scene {
   display: none;
 }
+
+@media (pointer: coarse) {
+  .burn-cursor {
+    display: none;
+  }
+}
+
+@keyframes cursor-burn {
+  0%,
+  100% {
+    scale: 0.98;
+  }
+
+  50% {
+    scale: 1.02;
+  }
+}

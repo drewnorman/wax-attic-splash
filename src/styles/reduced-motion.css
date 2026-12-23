@@ -1,0 +1,49 @@
+@media (prefers-reduced-motion: reduce) {
+  .backdrop__sludge::before,
+  .backdrop__sludge::after,
+  .bio-smear,
+  .signal-tunnel,
+  .signal-tear,
+  .warning-ring,
+  .attic-portal,
+  .motif-scene::after,
+  .analog-overlay__roll,
+  .analog-overlay__rgb,
+  .burn-cursor {
+    animation-duration: 30s;
+  }
+
+  .analog-overlay__roll,
+  .analog-overlay__rgb,
+  .analog-overlay__scanlines,
+  .analog-overlay__noise,
+  .analog-overlay__tear,
+  .motif-scene::after,
+  .signal-tunnel,
+  .signal-tear,
+  .warning-ring,
+  .attic-portal,
+  .edge-tape__track {
+    animation: none;
+    transition: none;
+  }
+
+  .chapter__sigil-strip .is-stage-glyph {
+    animation: none;
+  }
+
+  #experience.is-introduced .scroll-cue {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    animation: none;
+  }
+
+  .paint-mask,
+  .paint-mask::after,
+  .paint-atmosphere__layer,
+  .stage-indicator,
+  .stage-indicator span {
+    animation: none;
+  }
+}
