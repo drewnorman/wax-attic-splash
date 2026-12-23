@@ -62,7 +62,7 @@ test('WebGL loads and the shop stays available through every chapter', async ({
     await expectChapter(page, index);
   }
 
-  await page.getByRole('button', { name: 'One of One' }).click();
+  await page.getByRole('button', { name: 'One-of-one' }).click();
   await expectChapter(page, 1);
   await page.getByRole('button', { name: 'Introduction' }).click();
   await expectChapter(page, 0);
