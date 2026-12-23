@@ -9,7 +9,7 @@ export default defineConfig({
   vite: forceHttpDev
     ? {
         server: {
-          hmr: {
+          ws: {
             protocol: 'ws',
           },
         },

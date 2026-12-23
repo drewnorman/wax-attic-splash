@@ -1,0 +1,168 @@
+#loadingOverlay {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at center, #040905d1, #030604f2 72%),
+    url('../assets/media/grunge-pressing.webp') center / cover,
+    var(--color-black);
+}
+
+#loadingOverlay[hidden] {
+  display: none;
+}
+
+.slime-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.slime {
+  width: min(83vw, 20rem, 76svh);
+  overflow: visible;
+  mask-image: repeating-linear-gradient(#000 0 3px, #0009 3px 4px);
+}
+
+.slime__tear {
+  visibility: hidden;
+}
+
+.slime__surface {
+  transform: translateY(calc(315px - 315px * var(--progress, 0)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slime__surface {
+    transition: transform var(--rise, 740ms) steps(8, end);
+    animation: sludge-creep 3.2s steps(20, end) infinite;
+  }
+
+  .slime__tear {
+    animation: signal-break 1.6s -0.18s steps(1, end) infinite;
+  }
+
+  .slime__puddle {
+    transform-origin: 50% 90%;
+    animation: sludge-spread 1.7s steps(6, end) infinite alternate;
+  }
+
+  .slime__drop {
+    animation: sludge-drop 1.3s steps(5, end) infinite;
+  }
+
+  .slime__drop--late {
+    animation-delay: -0.75s;
+  }
+
+  #loadingOverlay.is-ready .slime__surface {
+    transition: none;
+  }
+
+  #loadingOverlay.is-ready .slime {
+    animation: signal-cut var(--release) steps(1, end) both;
+  }
+}
+
+@keyframes sludge-creep {
+  to {
+    translate: -200px 0;
+  }
+}
+
+@keyframes sludge-spread {
+  from {
+    transform: scaleX(0.86);
+  }
+
+  to {
+    transform: scaleX(1.04);
+  }
+}
+
+@keyframes sludge-drop {
+  0%,
+  40% {
+    translate: 0 -5px;
+    visibility: hidden;
+  }
+
+  41% {
+    visibility: visible;
+  }
+
+  90%,
+  100% {
+    translate: 0 16px;
+    visibility: hidden;
+  }
+}
+
+@keyframes signal-break {
+  0%,
+  23%,
+  70%,
+  100% {
+    visibility: hidden;
+  }
+
+  15% {
+    visibility: visible;
+    clip-path: inset(24% 0 71%);
+    translate: -13px 0;
+  }
+
+  19% {
+    visibility: visible;
+    clip-path: inset(59% 0 39%);
+    translate: 21px 0;
+  }
+
+  62% {
+    visibility: visible;
+    clip-path: inset(45% 0 52%);
+    translate: 16px 0;
+  }
+
+  66% {
+    visibility: visible;
+    clip-path: inset(12% 0 81%);
+    translate: -7px 0;
+  }
+}
+
+@keyframes signal-cut {
+  0% {
+    clip-path: inset(0);
+  }
+
+  28% {
+    transform: translateX(-3%);
+    clip-path: inset(0 0 27%);
+  }
+
+  43% {
+    transform: translateX(5%);
+    clip-path: inset(38% 0 0);
+  }
+
+  57% {
+    transform: translateX(-1%);
+    clip-path: inset(0);
+  }
+
+  72% {
+    transform: scaleX(1.15);
+    clip-path: inset(38% 0 47%);
+  }
+
+  84%,
+  100% {
+    transform: scaleX(1.4);
+    clip-path: inset(48% 0 50%);
+  }
+}

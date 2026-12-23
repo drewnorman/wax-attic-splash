@@ -3,6 +3,7 @@ dist/
 node_modules/
 public/
 terraform/
+test-results/
 flake.lock
 flake.nix
 yarn.lock

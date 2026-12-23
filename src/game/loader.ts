@@ -1,75 +1,65 @@
-const TASKS = ['webgl', 'head', 'texture', 'signals'] as const;
+import type { BufferGeometry } from 'three';
+import { loadMorphGeometry } from './head-geometry';
+import waxTextureUrl from '../assets/media/wax-texture.webp?url';
+
+const TASKS = ['webgl', 'morph', 'texture', 'signals'] as const;
 type Task = (typeof TASKS)[number];
 type TaskState = 'waiting' | 'ready' | 'fallback';
 const MINIMUM_VISIBLE_MS = 900;
 const LOAD_TIMEOUT_MS = 8000;
-const DOT_STEP_MS = 220;
+const RELEASE_MS = 360;
 
 const delay = (milliseconds: number) =>
   new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
 
-const withTimeout = <Value>(
-  promise: PromiseLike<Value>,
-  milliseconds = LOAD_TIMEOUT_MS,
-) =>
-  new Promise<Value>((resolve, reject) => {
-    const timer = window.setTimeout(
-      () => reject(new Error('Asset load timed out.')),
-      milliseconds,
-    );
-    void Promise.resolve(promise).then(
-      (value) => {
-        window.clearTimeout(timer);
-        resolve(value);
-      },
-      (error: unknown) => {
-        window.clearTimeout(timer);
-        reject(error instanceof Error ? error : new Error(String(error)));
-      },
-    );
-  });
+export type BootAssets = {
+  morph: Promise<BufferGeometry | null>;
+  texture: Promise<HTMLImageElement | null>;
+};
 
-export const loadImage = (source: string) =>
-  new Promise<void>((resolve, reject) => {
+const loadWaxImage = (signal: AbortSignal) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
-    image.addEventListener('load', () => resolve(), { once: true });
-    image.addEventListener(
-      'error',
-      () => reject(new Error(`Unable to load ${source}`)),
-      {
-        once: true,
-      },
-    );
-    image.src = source;
+    const cleanup = () => {
+      image.onload = null;
+      image.onerror = null;
+      signal.removeEventListener('abort', abort);
+    };
+    const abort = () => {
+      cleanup();
+      image.removeAttribute('src');
+      reject(new Error('Wax texture timed out.'));
+    };
+    image.onload = () => {
+      cleanup();
+      resolve(image);
+    };
+    image.onerror = () => {
+      cleanup();
+      reject(new Error('Unable to load wax texture.'));
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    image.src = waxTextureUrl;
   });
 
-const createBootLoader = () => {
+const createBootLoader = (critical: Promise<void>) => {
   const overlay = document.getElementById('loadingOverlay');
-  const percent = document.getElementById('loadingPercent');
-  const bar = document.getElementById('loadingBarFill');
-  const status = document.getElementById('loadingStatus');
   const states = new Map<Task, TaskState>(
     TASKS.map((task) => [task, 'waiting']),
   );
   const startedAt = performance.now();
-  let dots = 0;
-  let dotTimer: number | undefined = window.setInterval(() => {
-    dots = (dots + 1) % 4;
-    if (status) status.textContent = `evolving${'.'.repeat(dots)}`;
-  }, DOT_STEP_MS);
+  let filledAt = startedAt;
 
   const render = () => {
     const complete = Array.from(states.values()).filter(
       (value) => value !== 'waiting',
     ).length;
-    const value = Math.round((complete / TASKS.length) * 100);
-    if (percent) percent.textContent = `${String(value).padStart(3, '0')}%`;
-    if (bar) bar.style.width = `${value}%`;
-  };
-
-  const stopDots = () => {
-    window.clearInterval(dotTimer);
-    dotTimer = undefined;
+    const now = performance.now();
+    // Let cached assets fill in one sweep, with a shorter rise for late arrivals.
+    const rise = Math.max(320, 740 - (now - startedAt));
+    filledAt = now + rise;
+    overlay?.style.setProperty('--progress', String(complete / TASKS.length));
+    overlay?.style.setProperty('--rise', `${rise}ms`);
   };
 
   const settle = (task: Task, succeeded = true) => {
@@ -78,44 +68,57 @@ const createBootLoader = () => {
     render();
   };
 
-  const watch = async (task: Task, promise: PromiseLike<unknown>) => {
+  // A slow asset must not restart the clock for the next blocking request.
+  const controller = new AbortController();
+  const { signal } = controller;
+  let timer: number;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => {
+      controller.abort();
+      reject(new Error('Critical chapter timed out.'));
+    }, LOAD_TIMEOUT_MS);
+  });
+
+  const watch = async <T>(task: Task, promise: Promise<T>) => {
     try {
-      await withTimeout(promise);
+      const value = await promise;
       settle(task, true);
+      return value;
     } catch (error) {
       console.warn(`Boot task ${task} used its fallback.`, error);
       settle(task, false);
+      return null;
     }
   };
 
-  const preload = () =>
-    Promise.all([
-      watch('texture', loadImage(waxTextureUrl)),
-      watch('signals', loadImage(pressingUrl)),
-    ]);
+  // Only the cube's morph target is needed before the first frame.
+  const morph = watch('morph', loadMorphGeometry(signal));
+  const texture = watch('texture', loadWaxImage(signal));
+  const ready = Promise.all([
+    texture,
+    watch('signals', Promise.race([critical, deadline])),
+  ]);
 
   const finish = async () => {
+    window.clearTimeout(timer);
+    // WebGL can fail to initialize before the renderer consumes the morph.
+    controller.abort();
     TASKS.forEach((task) => settle(task, false));
-    await delay(
-      Math.max(0, MINIMUM_VISIBLE_MS - (performance.now() - startedAt)),
-    );
-    stopDots();
-    if (status) status.textContent = 'evolving...';
-    if (percent) percent.textContent = '100%';
-    await delay(DOT_STEP_MS);
-    overlay?.classList.add('is-ready');
-    await delay(260);
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const readyAt = Math.max(startedAt + MINIMUM_VISIBLE_MS, filledAt + 100);
     if (!overlay) return;
-    overlay.style.opacity = '0';
-    overlay.style.visibility = 'hidden';
-    await delay(460);
+    if (!reduced) {
+      await delay(Math.max(0, readyAt - performance.now()));
+      overlay.style.setProperty('--release', `${RELEASE_MS}ms`);
+      overlay.classList.add('is-ready');
+      await delay(RELEASE_MS);
+    }
     overlay.hidden = true;
   };
 
-  render();
-  return { preload, settle, finish, destroy: stopDots };
+  return { assets: { morph, texture }, ready, settle, finish };
 };
 
 export default createBootLoader;
-import waxTextureUrl from '../assets/media/wax-texture.webp?url';
-import pressingUrl from '../assets/media/grunge-pressing.webp?url';

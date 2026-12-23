@@ -1,0 +1,450 @@
+.paint-atmosphere {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  --paint-a: #65ff32;
+  --paint-b: #eaff24;
+  --paint-c: #12db86;
+  --paint-d: #f3ffb0;
+
+  transition:
+    filter 700ms steps(5, end),
+    opacity 700ms ease;
+}
+
+#experience[data-chapter='1'] .paint-atmosphere {
+  --paint-a: #ff5c19;
+  --paint-b: #ff2f9d;
+  --paint-c: #ddff21;
+  --paint-d: #ffab27;
+}
+
+#experience[data-chapter='2'] .paint-atmosphere {
+  --paint-a: #ff1f9c;
+  --paint-b: #19f7ff;
+  --paint-c: #baff18;
+  --paint-d: #ff5ac8;
+}
+
+#experience[data-chapter='3'] .paint-atmosphere {
+  --paint-a: #9c38ff;
+  --paint-b: #14eaff;
+  --paint-c: #ff28c8;
+  --paint-d: #c5ff25;
+}
+
+.paint-atmosphere__layer {
+  position: absolute;
+  inset: -8%;
+  opacity: 0.62;
+  transform: translate3d(var(--parallax-far-x), var(--parallax-far-y), 0)
+    scale(1.22);
+  animation:
+    paint-rear-flicker 8.7s -2.1s steps(1, end) infinite,
+    paint-rear-idle-0 13s ease-in-out infinite alternate;
+}
+
+.paint-atmosphere__layer--near {
+  opacity: 0.56;
+  transform: translate3d(var(--parallax-mid-x), var(--parallax-mid-y), 0)
+    scale(1.05);
+  animation:
+    paint-near-flicker 6.4s -4.3s steps(1, end) infinite,
+    paint-near-idle-0 10.5s ease-in-out infinite alternate;
+}
+
+#experience[data-chapter='1'] .paint-atmosphere__layer--rear {
+  animation-name: paint-rear-flicker, paint-rear-idle-1;
+  animation-duration: 8.7s, 11.5s;
+}
+
+#experience[data-chapter='1'] .paint-atmosphere__layer--near {
+  animation-name: paint-near-flicker, paint-near-idle-1;
+  animation-duration: 6.4s, 9.5s;
+}
+
+#experience[data-chapter='2'] .paint-atmosphere__layer--rear {
+  animation-name: paint-rear-flicker, paint-rear-idle-2;
+  animation-duration: 7.6s, 7.8s;
+}
+
+#experience[data-chapter='2'] .paint-atmosphere__layer--near {
+  animation-name: paint-near-flicker, paint-near-idle-2;
+  animation-duration: 5.2s, 5.8s;
+}
+
+#experience[data-chapter='3'] .paint-atmosphere__layer--rear {
+  animation-name: paint-rear-flicker, paint-rear-idle-3;
+  animation-duration: 9.8s, 14s;
+}
+
+#experience[data-chapter='3'] .paint-atmosphere__layer--near {
+  animation-name: paint-near-flicker, paint-near-idle-3;
+  animation-duration: 7.1s, 11s;
+}
+
+.paint-mask {
+  position: absolute;
+  display: block;
+  color: var(--paint-a);
+  background: currentcolor;
+  mask-image: var(--paint-mask);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  mix-blend-mode: screen;
+  opacity: 0.22;
+  animation: ambient-paint-glitch 5.4s var(--paint-delay, 0s) steps(1, end)
+    infinite;
+}
+
+.paint-mask--dense {
+  --paint-mask: url('../assets/media/paint-grunge-dense.webp');
+
+  aspect-ratio: 285 / 518;
+}
+
+.paint-mask--scatter {
+  --paint-mask: url('../assets/media/paint-grunge-scatter.webp');
+
+  aspect-ratio: 285 / 518;
+}
+
+.paint-mask--burst {
+  --paint-mask: url('../assets/media/paint-grunge-burst.webp');
+
+  aspect-ratio: 1500 / 1004;
+}
+
+.paint-atmosphere__layer--rear .paint-mask--dense {
+  top: -16%;
+  left: -3%;
+  width: clamp(16rem, 31vw, 35rem);
+  rotate: -8deg;
+
+  --paint-delay: -1.7s;
+}
+
+.paint-atmosphere__layer--rear .paint-mask--scatter {
+  top: -11%;
+  right: 3%;
+  width: clamp(14rem, 27vw, 30rem);
+  rotate: 11deg;
+  color: var(--paint-b);
+
+  --paint-delay: -3.8s;
+}
+
+.paint-atmosphere__layer--rear .paint-mask--burst {
+  right: 2%;
+  bottom: -21%;
+  width: min(88vw, 86rem);
+  rotate: -4deg;
+  color: var(--paint-c);
+
+  --paint-delay: -0.9s;
+}
+
+.paint-atmosphere__layer--near .paint-mask {
+  opacity: 0.31;
+  animation-duration: 3.7s;
+}
+
+.paint-atmosphere__layer--near .paint-mask--dense {
+  right: -3%;
+  bottom: -22%;
+  width: clamp(13rem, 24vw, 27rem);
+  rotate: 16deg;
+  color: var(--paint-d);
+
+  --paint-delay: -2.6s;
+}
+
+.paint-atmosphere__layer--near .paint-mask--scatter {
+  top: 12%;
+  left: -4%;
+  width: clamp(12rem, 22vw, 25rem);
+  rotate: -17deg;
+  color: var(--paint-c);
+
+  --paint-delay: -0.4s;
+}
+
+.paint-atmosphere__layer--near .paint-mask--burst {
+  top: 3%;
+  left: 18%;
+  width: min(72vw, 70rem);
+  rotate: 7deg;
+  color: var(--paint-a);
+
+  --paint-delay: -1.4s;
+}
+
+.paint-mask::after {
+  position: absolute;
+  inset: 0;
+  background: currentcolor;
+  mask-image: var(--paint-mask);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  clip-path: inset(38% 0 34% 0);
+  content: '';
+  filter: hue-rotate(115deg) saturate(1.8);
+  opacity: 0;
+  transform: translateX(0.7rem) scaleX(1.12);
+  animation: ambient-paint-echo 3.1s var(--paint-delay, 0s) steps(1, end)
+    infinite;
+}
+
+@media screen and (width <= 720px) {
+  .paint-mask--burst,
+  .paint-mask::after {
+    display: none;
+  }
+
+  .paint-atmosphere__layer,
+  .paint-mask {
+    animation: none;
+  }
+
+  .paint-atmosphere__layer {
+    inset: -12dvh -12vw;
+  }
+
+  #experience .paint-mask {
+    inset: 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    mask-size: cover;
+  }
+
+  .paint-mask::after {
+    mask-size: cover;
+  }
+}
+
+@keyframes ambient-paint-glitch {
+  0%,
+  63%,
+  100% {
+    translate: 0;
+    filter: hue-rotate(0deg) saturate(1.15);
+  }
+
+  64% {
+    translate: -0.75rem 0.12rem;
+    filter: hue-rotate(64deg) saturate(2.1) contrast(1.4);
+  }
+
+  67% {
+    translate: 0.48rem -0.08rem;
+    scale: 1.18 0.72;
+    filter: hue-rotate(155deg) saturate(2.4);
+  }
+
+  70% {
+    translate: -0.16rem 0.04rem;
+    scale: 0.92 1.22;
+    filter: hue-rotate(245deg) saturate(1.8);
+  }
+
+  74% {
+    translate: 0;
+    scale: 1;
+    filter: hue-rotate(320deg) saturate(1.4);
+  }
+}
+
+@keyframes ambient-paint-echo {
+  0%,
+  78%,
+  100% {
+    opacity: 0;
+    translate: 0;
+  }
+
+  79% {
+    opacity: 0.72;
+    translate: 0.7rem 0;
+  }
+
+  82% {
+    opacity: 0.25;
+    translate: -0.48rem 0.12rem;
+  }
+
+  85% {
+    opacity: 0;
+    translate: 0.2rem -0.08rem;
+  }
+}
+
+@keyframes paint-rear-flicker {
+  0%,
+  38%,
+  44%,
+  73%,
+  100% {
+    opacity: 0.62;
+  }
+
+  39% {
+    opacity: 0.13;
+  }
+
+  41% {
+    opacity: 0.34;
+  }
+
+  74% {
+    opacity: 0.05;
+  }
+
+  76% {
+    opacity: 0.48;
+  }
+}
+
+@keyframes paint-near-flicker {
+  0%,
+  52%,
+  58%,
+  84%,
+  100% {
+    opacity: 0.56;
+  }
+
+  53% {
+    opacity: 0.07;
+  }
+
+  55% {
+    opacity: 0.29;
+  }
+
+  85% {
+    opacity: 0.02;
+  }
+
+  87% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes paint-rear-idle-0 {
+  from {
+    translate: -1.2% -0.8%;
+    rotate: -0.4deg;
+  }
+
+  to {
+    translate: 1.6% 1.1%;
+    rotate: 0.7deg;
+  }
+}
+
+@keyframes paint-near-idle-0 {
+  from {
+    translate: 1.1% -1%;
+    rotate: 0.8deg;
+  }
+
+  to {
+    translate: -1.4% 1.2%;
+    rotate: -0.6deg;
+  }
+}
+
+@keyframes paint-rear-idle-1 {
+  from {
+    translate: -1.8% 0;
+    rotate: -0.5deg;
+  }
+
+  to {
+    translate: 2.2% 0.5%;
+    rotate: 0.9deg;
+  }
+}
+
+@keyframes paint-near-idle-1 {
+  from {
+    translate: 1.4% -0.7%;
+    rotate: 1deg;
+  }
+
+  to {
+    translate: -1.1% 0.8%;
+    rotate: -1deg;
+  }
+}
+
+@keyframes paint-rear-idle-2 {
+  0%,
+  100% {
+    translate: -0.8% 0.3%;
+    scale: 1;
+  }
+
+  48% {
+    translate: 1% -0.4%;
+    scale: 1.045;
+  }
+
+  52% {
+    translate: -0.3% 0.8%;
+    scale: 0.985;
+  }
+}
+
+@keyframes paint-near-idle-2 {
+  0%,
+  72%,
+  100% {
+    translate: 0;
+    rotate: 0deg;
+  }
+
+  74% {
+    translate: -0.65% 0.18%;
+    rotate: -0.5deg;
+  }
+
+  77% {
+    translate: 0.45% -0.12%;
+    rotate: 0.35deg;
+  }
+
+  80% {
+    translate: 0;
+  }
+}
+
+@keyframes paint-rear-idle-3 {
+  from {
+    translate: -0.7% -1%;
+    rotate: -0.7deg;
+  }
+
+  to {
+    translate: 1.1% 1.2%;
+    rotate: 0.8deg;
+  }
+}
+
+@keyframes paint-near-idle-3 {
+  from {
+    translate: 0.9% -0.4%;
+    rotate: 0.6deg;
+  }
+
+  to {
+    translate: -1.2% 0.7%;
+    rotate: -0.8deg;
+  }
+}
