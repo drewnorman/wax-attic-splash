@@ -40,7 +40,7 @@ export const createGestureControls = (
 ) => {
   const listeners = new AbortController();
   const { signal } = listeners;
-  const sceneBurn = createSceneBurn(root, renderer);
+  const sceneBurn = createSceneBurn(root, renderer, burnController.shopBurn);
   let gesture: Gesture | null = null;
   let touchHoldTimer: number | undefined;
   let suppressControlClick = false;
@@ -321,6 +321,8 @@ export const createGestureControls = (
   const ignite = (input?: number | string) => {
     if (suspended || gesture || !root.classList.contains('is-introduced'))
       return;
+    // A cooling drag must not clear the new wave's heat halfway through.
+    if (!root.classList.contains('is-scene-burn')) clearBurnHits();
     sceneBurn.ignite(isReducedMotion(), input);
   };
   const flame = sceneBurn.button;

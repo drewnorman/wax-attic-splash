@@ -3,6 +3,13 @@ import { expect, test, type Page } from '@playwright/test';
 const shopURL = 'https://waxattic.com/';
 const shop = (page: Page) =>
   page.getByRole('link', { name: 'shop now', exact: true });
+const hasHeat = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((el: HTMLCanvasElement) =>
+    el
+      .getContext('2d')!
+      .getImageData(0, 0, el.width, el.height)
+      .data.some((v, i) => i % 4 === 3 && v > 0),
+  );
 
 const flame = (page: Page) => page.getByRole('button', { name: 'Burn all' });
 const next = (page: Page) => page.getByRole('button', { name: 'Next chapter' });
@@ -257,6 +264,7 @@ test.describe('touch with reduced motion', () => {
     await flame(page).tap();
     await expect(root).toContainClass('is-scene-burn');
     await expect(root).not.toContainClass('is-burning');
+    expect(await hasHeat(page, '.shop-link__heat')).toBe(false);
     await page.clock.fastForward(600);
     await expect(root).not.toContainClass('is-scene-burn');
     await page.clock.resume();
@@ -360,17 +368,14 @@ test('a full burn cools down once and keyboard navigation interrupts the next on
   await expect(root).toContainClass('is-scene-burn');
   await expect(root).toContainClass('is-burning');
   await expect(page.locator('.edge-tape')).toContainClass('is-burn-hit');
-  expect(
-    await page.locator('#sceneBurn').evaluate((el: HTMLCanvasElement) =>
-      el
-        .getContext('2d')!
-        .getImageData(0, 0, el.width, el.height)
-        .data.some((v, i) => i % 4 === 3 && v > 0),
-    ),
-  ).toBe(true);
+  await expect(shop(page)).toContainClass('is-burn-hit');
+  expect(await hasHeat(page, '#sceneBurn')).toBe(true);
+  expect(await hasHeat(page, '.shop-link__heat')).toBe(true);
   await page.clock.fastForward(1500);
   await expect(root).toContainClass('is-scene-burn');
   await expect(root).not.toContainClass('is-burning');
+  await expect(shop(page)).not.toContainClass('is-burn-hit');
+  expect(await hasHeat(page, '.shop-link__heat')).toBe(false);
   await page.clock.fastForward(1400);
   await expect(root).not.toContainClass('is-scene-burn');
   await expect(root).not.toContainClass('is-burning');
@@ -393,6 +398,7 @@ test('a full burn cools down once and keyboard navigation interrupts the next on
   await expect(root).not.toContainClass('is-scene-burn');
   await expect(root).not.toContainClass('is-burning');
   await expect(page.locator('.is-burn-hit')).toHaveCount(0);
+  expect(await hasHeat(page, '.shop-link__heat')).toBe(false);
   await page.clock.resume();
   await expectChapter(page, 1);
 });
@@ -429,6 +435,7 @@ test('holding the flame repeats waves until release, even outside the button', a
   await page.clock.fastForward(650);
   await expect(root).toContainClass('is-burning');
   const second = await hotEdge();
+  expect(await hasHeat(page, '.shop-link__heat')).toBe(true);
   const changed = first.filter((sample, i) => sample !== second[i]);
   expect(changed.length).toBeGreaterThan(first.length * 0.04);
   await page.mouse.up();
@@ -446,6 +453,17 @@ test('holding the flame repeats waves until release, even outside the button', a
   await page.keyboard.up('Space');
   await page.clock.fastForward(3400);
   await expect(root).not.toContainClass('is-scene-burn');
+});
+
+test('shop now stays clickable during a full-scene burn', async ({ page }) => {
+  await page.clock.install();
+  await start(page);
+  await page.clock.pauseAt(new Date(Date.now() + 10000));
+  await flame(page).click();
+  await page.clock.fastForward(550);
+  await expect(shop(page)).toContainClass('is-burn-hit');
+  await shop(page).click();
+  await expect(page).toHaveURL(shopURL);
 });
 
 test('startup never schedules a GSAP tween without targets', async ({

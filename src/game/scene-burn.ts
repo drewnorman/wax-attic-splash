@@ -1,4 +1,5 @@
 import type { createRenderer } from './renderer';
+import type { createShopBurn } from './shop-burn';
 
 const SPREAD_MS = 1200;
 const SMOKE_MS = 1650;
@@ -151,6 +152,7 @@ const createWave = (
 export const createSceneBurn = (
   root: HTMLElement,
   renderer: Awaited<ReturnType<typeof createRenderer>> | null,
+  shopBurn?: ReturnType<typeof createShopBurn>,
 ) => {
   const canvas = root.querySelector<HTMLCanvasElement>('#sceneBurn');
   const button = root.querySelector<HTMLButtonElement>('.burn-button');
@@ -161,10 +163,12 @@ export const createSceneBurn = (
     if (hot === active) return;
     hot = active;
     renderer?.setSceneBurning(active);
+    if (active) shopBurn?.ignite();
+    else shopBurn?.clear();
     root.classList.toggle('is-burning', active);
     root
       .querySelectorAll(
-        '.chapter.is-active .burn-reactive, .stage-indicator, .edge-tape',
+        '.chapter.is-active .burn-reactive, .stage-indicator, .edge-tape, .shop-link',
       )
       .forEach((el) => el.classList.toggle('is-burn-hit', active));
   };
@@ -216,6 +220,7 @@ export const createSceneBurn = (
       }
       if (!reduced && now - lastDraw >= 30) {
         setHeat(elapsed >= 450 && elapsed < SPREAD_MS + 230);
+        if (hot) shopBurn?.render(now);
         wave?.draw(elapsed);
         lastDraw = now;
       }
