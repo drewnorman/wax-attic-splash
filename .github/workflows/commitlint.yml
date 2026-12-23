@@ -30,6 +30,9 @@ jobs:
 
       - run: yarn install --frozen-lockfile
 
+      - name: Test merge helper
+        run: node --test scripts/merge.test.mjs
+
       - name: Lint pull request commits
         if: github.event_name == 'pull_request'
         run: yarn commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}"
@@ -39,6 +42,13 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | yarn commitlint
+
+      - name: Lint proposed merge subject
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: printf '%s (#%s)\n' "$PR_TITLE" "$PR_NUMBER" | yarn commitlint
 
       - name: Lint latest commit
         if: github.event_name == 'push'

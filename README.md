@@ -121,8 +121,8 @@ headers for static assets and HTML.
 GitHub Actions handles test and deploy automation:
 
 - `CI` runs `yarn test` on pushes and pull requests.
-- `Commitlint` enforces conventional commit messages on pull requests and
-  pushes to `master`.
+- `Commitlint` tests the merge helper and checks the PR commits, title, and
+  proposed merge subject. On pushes to `master` it checks the actual commit.
 - `Firebase Preview` deploys a 7-day Firebase Hosting preview channel for pull
   requests opened from this repository.
 - `Release Please` opens and maintains release PRs from conventional commits on
