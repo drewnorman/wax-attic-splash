@@ -1,13 +1,23 @@
 <h1 align="center">Wax Attic Splash</h1>
 
 <div align="center">
-    A splash page introducing the Wax Attic shop.
+    An interactive introduction to the one-of-one clothing at <a href="https://waxattic.com/">Wax Attic</a>.
 </div>
+
+Scroll, swipe, or use the chapter controls to watch a cube morph into a
+human head across four chapters. Drag or press and hold to burn through the
+artwork. The Shopify storefront is one click away throughout.
+
+Astro builds the static site for Firebase Hosting. TypeScript ties together
+Three.js, custom WebGL shaders, GSAP transitions, and canvas effects. The site
+loads artwork by chapter, adapts rendering quality to performance, and respects
+reduced motion. Without WebGL, the text, navigation, and shop link still work.
 
 ## Development
 
-This is a public-repo, static-first Astro site deployed with Firebase Hosting.
-The package remains marked private only to prevent accidental npm publishing.
+Use Node.js 24.16 or newer within the Node 24 release line and Yarn Classic.
+The Nix shell also includes Just, Podman, Firebase CLI, Google Cloud CLI, and
+OpenTofu.
 
 ```sh
 nix develop
@@ -15,29 +25,37 @@ yarn install
 yarn dev
 ```
 
-The project requires Node.js 24.16 or newer within the Node 24 release line. The
-Nix flake provides Node, Yarn, Firebase CLI, Google Cloud CLI, and OpenTofu.
+### Podman and Traefik
 
-For Podman-based development:
+After running `yarn install` on the host, start the container with
+`just local-up` or `yarn podman:dev`. This requires the external `local-proxy`
+network and the shared Traefik proxy listening on port 80.
 
-```sh
-just local-up
-```
+Traefik routes `http://site.wax-attic-splash.localhost/` to Astro on port
+`4321`. Compose sets `LOCAL_DEV_HTTP=1` and `PUBLIC_SITE_URL` for local HTTP.
+Use `just local-logs` to follow logs and `just local-down` to remove the stack.
 
-The Compose service uses `docker.io/library/node:24-bookworm-slim`, runs the
-Astro binary from the bind-mounted workspace, joins the external `local-proxy`
-Podman network, and exposes Astro through the shared Traefik service at
-`http://site.wax-attic-splash.localhost/`. The shared proxy must already be
-running and listening on local port 80. Run `yarn install` on the host before
-starting the container so `node_modules/.bin/astro` exists.
+## Project structure
 
-The Compose labels explicitly route `site.wax-attic-splash.localhost` through
-Traefik's `web` entrypoint to Astro on port `4321`. Use `just local-logs` to
-follow the service output and `just local-down` to stop and remove the stack.
+- [src/pages/index.astro](src/pages/index.astro) defines the chapters and
+  assembles the UI from `src/components/` and `src/styles/`.
+- [src/game/experience.ts](src/game/experience.ts) coordinates asset loading,
+  chapter transitions, gestures, and visual effects.
+- [src/game/renderer/](src/game/renderer/) handles the 3D scene, materials,
+  interaction, and frame updates. Custom shaders live in `src/game/shaders.ts`.
 
-The container sets `LOCAL_DEV_HTTP=1` and
-`PUBLIC_SITE_URL=http://site.wax-attic-splash.localhost` so Astro and Vite
-stay on plain HTTP locally.
+## Asset pipeline
+
+Generated assets are committed, so a fresh checkout needs no conversion.
+When changing an original, commit it together with the updated output.
+
+- **Geometry** — After editing `src/assets/source/geometry/human-head-basemesh.obj`
+  or the geometry pipeline, run `yarn generate:geometry` to rebuild the head and
+  morph data in `src/assets/generated/`. Run `yarn check:geometry` to verify
+  reproducibility and the runtime decoder.
+- **Media** — Edit originals in `src/assets/source/media/`, then run
+  `yarn optimize:media` to refresh `src/assets/media/`. Add new files to
+  [scripts/optimize-media.mjs](scripts/optimize-media.mjs).
 
 ## Scripts
 
@@ -47,14 +65,16 @@ stay on plain HTTP locally.
 - `yarn lint` checks TypeScript, Astro components, CSS, and formatting.
 - `yarn format` formats supported source and configuration files and fixes CSS
   lint issues where possible.
-- `yarn test` runs the complete lint and production-build gate.
-- `yarn test:e2e` builds the site and runs the Chromium regression suite.
 - `yarn preview` serves the built site locally.
-- `yarn podman:dev` starts the Podman Compose local dev service.
-- `yarn firebase:preview` deploys a temporary channel on the staging Hosting site.
-- `yarn firebase:deploy` deploys the production Hosting site.
 
-## Browser checks
+## Testing
+
+Run `yarn test` to match CI. It runs `yarn lint`, `yarn build`, and
+`yarn check:geometry` in order.
+
+The separate `yarn test:e2e` command builds the site and runs Playwright tests
+covering chapter navigation, touch and burn gestures, shop access, reduced
+motion, rendering quality, and recovery when WebGL or assets are unavailable.
 
 Run `yarn playwright install chromium` once, then `yarn test:e2e`. On NixOS
 you can use an installed Chromium instead of downloading a browser.
@@ -68,7 +88,9 @@ duration of the tests. The development server can stay running. Shop visits
 are intercepted locally. To rerun tests against the existing build, use
 `yarn playwright test` with the same browser environment.
 
-## Commit messages
+## Contributing
+
+### Commit messages
 
 Commit messages and pull request titles must follow the Conventional Commits
 format:
@@ -89,7 +111,7 @@ fix(infra): correct Firebase CNAME output
 GitHub requires both `test` and `commitlint` on an up-to-date branch before
 merging to `master`.
 
-## Merging pull requests
+### Merging pull requests
 
 Use an authenticated GitHub CLI (`gh`) and the installed project dependencies.
 Replace `11` with the open PR number. Run the dry run first to see the exact
@@ -116,7 +138,11 @@ The helper leaves the local checkout and release tags alone.
 ## Firebase Hosting
 
 `firebase.json` points Hosting at `dist/`, enables clean URLs, and sets cache
-headers for static assets and HTML.
+headers for static assets and HTML. **Run `yarn test` before a manual deploy.**
+Both commands publish the existing `dist/` without rebuilding it.
+
+- `yarn firebase:preview` deploys a seven-day preview on the staging site.
+- `yarn firebase:deploy` deploys to the live production site.
 
 GitHub Actions handles test and deploy automation:
 
