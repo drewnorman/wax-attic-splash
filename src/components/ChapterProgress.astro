@@ -22,6 +22,7 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
       class="progress__mark is-active"
       type="button"
       data-target="0"
+      aria-controls="chapter-0"
       aria-label="Introduction"
       aria-current="step"
     ></button>
@@ -29,19 +30,23 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
       class="progress__mark"
       type="button"
       data-target="1"
+      aria-controls="chapter-1"
       aria-label="One of One"
     ></button>
     <button
       class="progress__mark"
       type="button"
       data-target="2"
+      aria-controls="chapter-2"
       aria-label="Hand-mutated"
     ></button>
     <button
       class="progress__mark"
       type="button"
       data-target="3"
+      aria-controls="chapter-3"
       aria-label="Made in a Wax Attic"
     ></button>
   </nav>
+  <span class="visually-hidden" role="status"></span>
 </div>

@@ -66,6 +66,44 @@
   #loadingOverlay.is-ready .slime {
     animation: signal-cut var(--release) steps(1, end) both;
   }
+
+  #loadingOverlay.is-ready {
+    animation: signal-release var(--release) steps(1, end) both;
+  }
+}
+
+/* Break the signal around the last line of ink to expose the live scene. */
+@keyframes signal-release {
+  57% {
+    mask-image: linear-gradient(
+      #000 39%,
+      transparent 39% 40%,
+      #000 40% 58%,
+      transparent 58% 61%,
+      #000 61%
+    );
+  }
+
+  72% {
+    mask-image: linear-gradient(
+      #000 32%,
+      transparent 32% 46%,
+      #000 46% 55%,
+      transparent 55% 69%,
+      #000 69%
+    );
+  }
+
+  84%,
+  100% {
+    mask-image: linear-gradient(
+      #000 9%,
+      transparent 9% 49%,
+      #000 49% 51%,
+      transparent 51% 87%,
+      #000 87%
+    );
+  }
 }
 
 @keyframes sludge-creep {

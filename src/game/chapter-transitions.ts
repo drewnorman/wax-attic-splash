@@ -51,11 +51,12 @@ export const createChapterTransitions = (
 ) => {
   const listeners = new AbortController();
   const { signal } = listeners;
-  const progressNav = root.querySelector('.progress');
+  const progressNav = root.querySelector<HTMLElement>('.progress');
+  const chapterStatus = root.querySelector('.stage-progress [role="status"]');
   const progressMarks = Array.from(
     root.querySelectorAll<HTMLButtonElement>('.progress__mark'),
   );
-  const scrollCue = root.querySelector('#scrollCue');
+  const scrollCue = root.querySelector<HTMLButtonElement>('#scrollCue');
 
   const copies = chapters.map((chapter, index) =>
     chapter.querySelector(
@@ -68,24 +69,32 @@ export const createChapterTransitions = (
   let transition: Timeline | undefined;
   let reducedMotion = false;
 
+  const setHidden = (element: HTMLElement, hidden: boolean) => {
+    element.inert = hidden;
+    element.setAttribute('aria-hidden', String(hidden));
+  };
+
   const setAccessibilityState = (index: number) => {
-    chapters.forEach((chapter, chapterIndex) => {
-      const active = chapterIndex === index;
-      chapter.classList.toggle('is-active', active);
-      chapter.setAttribute('aria-hidden', String(!active));
-      chapter.inert = !active;
-    });
+    setHidden(chapters[index], false);
     progressMarks.forEach((mark, markIndex) => {
       const active = markIndex === index;
       mark.classList.toggle('is-active', active);
       if (active) mark.setAttribute('aria-current', 'step');
       else mark.removeAttribute('aria-current');
     });
-    if (progressNav instanceof HTMLElement) {
-      const hidden = index === 0;
-      progressNav.setAttribute('aria-hidden', String(hidden));
-      progressNav.inert = hidden;
+    // Transfer focus before the outgoing control becomes inert.
+    if (index === 0) {
+      if (progressNav?.contains(document.activeElement))
+        scrollCue?.focus({ preventScroll: true });
+      if (progressNav) setHidden(progressNav, true);
+    } else {
+      if (progressNav) setHidden(progressNav, false);
+      if (document.activeElement === scrollCue)
+        progressMarks[index]?.focus({ preventScroll: true });
     }
+    chapters.forEach((chapter, chapterIndex) => {
+      if (chapterIndex !== index) setHidden(chapter, true);
+    });
   };
 
   const clearCopy = (element: Element | null) => {
@@ -106,19 +115,14 @@ export const createChapterTransitions = (
     const { scene, atmosphere } = chapterTargets(nextIndex, reducedMotion);
 
     root.dataset.chapter = String(nextIndex);
-    if (nextIndex > 0 && progressNav instanceof HTMLElement) {
-      progressNav.inert = false;
-      progressNav.setAttribute('aria-hidden', 'false');
-    }
     onStart(nextIndex);
     next.classList.add('is-active');
-    next.inert = false;
-    next.setAttribute('aria-hidden', 'false');
     gsap.set(next, { autoAlpha: 1, yPercent: 0 });
+    setAccessibilityState(nextIndex);
     if (nextCopy) {
       if (nextIndex === 0)
         gsap.set(nextCopy, {
-          autoAlpha: reducedMotion ? 1 : 0,
+          opacity: reducedMotion ? 1 : 0,
           y: reducedMotion ? 0 : 18,
           scale: reducedMotion ? 1 : 0.9,
           clipPath: reducedMotion ? 'none' : 'inset(0 100% 0 0)',
@@ -139,10 +143,13 @@ export const createChapterTransitions = (
       },
       onComplete: () => {
         activeIndex = nextIndex;
+        previous.classList.remove('is-active');
         gsap.set(previous, { autoAlpha: 0, yPercent: 0 });
         clearCopy(previousCopy);
         clearCopy(nextCopy);
-        setAccessibilityState(activeIndex);
+        if (chapterStatus)
+          chapterStatus.textContent =
+            progressMarks[activeIndex]?.ariaLabel ?? '';
         transition = undefined;
         onComplete();
       },
@@ -231,6 +238,9 @@ export const createChapterTransitions = (
       copies.forEach(clearCopy);
       gsap.set(chapters, { clearProps: 'opacity,visibility,yPercent' });
       root.dataset.chapter = String(activeIndex);
+      chapters.forEach((chapter, index) =>
+        chapter.classList.toggle('is-active', index === activeIndex),
+      );
       setAccessibilityState(activeIndex);
     },
   };

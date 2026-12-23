@@ -260,7 +260,19 @@ export const createGestureControls = (
     if (event.pointerType !== 'touch') root.classList.add('is-cursor-visible');
   };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (isInteractiveTarget(event.target)) return;
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.defaultPrevented
+    )
+      return;
+    // Keep Space native on buttons while allowing chapter shortcuts after Tab.
+    if (
+      isInteractiveTarget(event.target) &&
+      (event.key === ' ' || !isBurnableControlTarget(event.target))
+    )
+      return;
     if (['ArrowDown', 'PageDown', ' '].includes(event.key)) {
       event.preventDefault();
       goTo(currentIndex() + 1);
