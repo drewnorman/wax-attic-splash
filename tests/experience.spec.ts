@@ -15,15 +15,18 @@ test.afterEach(async ({ page }) => {
 });
 
 async function expectChapter(page: Page, index: number) {
-  // Navigation updates the scene immediately. The progress mark follows the
-  // timeline, which can take longer on a software GPU during the finale.
   await expect(page.locator('main')).toHaveAttribute(
     'data-chapter',
     String(index),
   );
-  await expect(
-    page.locator('.progress__mark[aria-current="step"]'),
-  ).toHaveAttribute('data-target', String(index), { timeout: 30_000 });
+  const current = page.locator('.progress__mark[aria-current="step"]');
+  await expect(current).toHaveAttribute('data-target', String(index));
+  await expect(current).toHaveAttribute('aria-controls', `chapter-${index}`);
+  // Accessibility follows the destination immediately, but both scenes remain
+  // visible during the transition, which can run slowly on a software GPU.
+  await expect(page.locator('.chapter.is-active')).toHaveCount(1, {
+    timeout: 30_000,
+  });
   await expect(page.locator('.chapter.is-active')).toHaveAttribute(
     'data-index',
     String(index),

@@ -102,10 +102,14 @@
 }
 
 .scroll-cue:focus-visible,
-.shop-link:focus-visible,
-.progress__mark:focus-visible {
+.shop-link:focus-visible {
   outline: 2px solid #e5ffe5;
   outline-offset: 4px;
+}
+
+/* Keep the cue's animated torn edge from clipping its keyboard outline. */
+.scroll-cue:focus-visible {
+  clip-path: none !important;
 }
 
 #experience.is-fallback #scene {
