@@ -4,6 +4,7 @@ const shopURL = 'https://waxattic.com/';
 const shop = (page: Page) =>
   page.getByRole('link', { name: 'shop now', exact: true });
 
+const flame = (page: Page) => page.getByRole('button', { name: 'Burn all' });
 const next = (page: Page) => page.getByRole('button', { name: 'Next chapter' });
 const previous = (page: Page) =>
   page.getByRole('button', { name: 'Previous chapter' });
@@ -43,6 +44,7 @@ async function expectChapter(page: Page, index: number) {
     'inert',
     index === 0,
   );
+  await expect(flame(page)).toBeInViewport({ ratio: 1 });
   await expect(previous(page)).toHaveCount(index === 0 ? 0 : 1);
   await expect(next(page)).toHaveCount(index === 3 ? 0 : 1);
   await expect(shop(page)).toHaveAttribute('href', shopURL);
@@ -141,8 +143,11 @@ test('the controls show contextual labels and dragging an arrow burns without ad
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page);
   await expect(page.getByText(/drag to burn/)).toHaveCount(0);
+  await flame(page).hover();
+  await expect(flame(page).getByText('burn all')).toHaveCSS('opacity', '1');
   await next(page).hover();
   await expect(next(page).getByText('next mutation')).toHaveCSS('opacity', '1');
+  await expect(flame(page).getByText('burn all')).toHaveCSS('opacity', '0');
   const { x, y } = await next(page).evaluate((element) => {
     const rect = element.getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -168,26 +173,37 @@ test('chapter arrows keep their positions and pass focus at the ends', async ({
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page);
-  const downBox = await next(page).boundingBox();
+  const flameBox = (await flame(page).boundingBox())!;
+  const downBox = (await next(page).boundingBox())!;
+  expect(flameBox.x).toBe(downBox.x);
+  expect(flameBox.y + flameBox.height).toBeLessThan(downBox.y);
   await next(page).focus();
   await expect(next(page).getByText('next mutation')).toHaveCSS('opacity', '1');
   await page.keyboard.press('Enter');
   await expectChapter(page, 1);
-  const upBox = await previous(page).boundingBox();
+  expect(await flame(page).boundingBox()).toEqual(flameBox);
+  const upBox = (await previous(page).boundingBox())!;
+  expect(upBox.x).toBe(flameBox.x);
+  expect(upBox.y + upBox.height).toBeLessThan(flameBox.y);
   await page.keyboard.press('Space');
   await expectChapter(page, 2);
+  expect(await flame(page).boundingBox()).toEqual(flameBox);
   expect(await next(page).boundingBox()).toEqual(downBox);
   await page.keyboard.press('Enter');
   await expectChapter(page, 3);
+  expect(await flame(page).boundingBox()).toEqual(flameBox);
   await expect(previous(page)).toBeFocused();
   expect(await previous(page).boundingBox()).toEqual(upBox);
   await page.keyboard.press('Space');
   await expectChapter(page, 2);
+  expect(await flame(page).boundingBox()).toEqual(flameBox);
   await page.keyboard.press('ArrowUp');
   await expectChapter(page, 1);
+  expect(await flame(page).boundingBox()).toEqual(flameBox);
   await page.keyboard.press('Enter');
   await expectChapter(page, 0);
   await expect(next(page)).toBeFocused();
+  expect(await flame(page).boundingBox()).toEqual(flameBox);
 });
 
 test.describe('touch with reduced motion', () => {
@@ -199,10 +215,17 @@ test.describe('touch with reduced motion', () => {
     reducedMotion: 'reduce',
   });
 
-  test('touch controls support motion-free arrow taps', async ({ page }) => {
+  test('touch controls keep separate targets and motion-free arrow taps', async ({
+    page,
+  }) => {
     await start(page);
     await expect(page.getByText(/drag to burn/)).toHaveCount(0);
     const arrowBox = (await next(page).boundingBox())!;
+    const flameBox = (await flame(page).boundingBox())!;
+    expect(flameBox.x).toEqual(arrowBox.x);
+    expect(flameBox.y + flameBox.height).toBeLessThan(arrowBox.y);
+    expect(flameBox.width).toBeGreaterThanOrEqual(44);
+    expect(flameBox.height).toBeGreaterThanOrEqual(44);
     expect(arrowBox.width).toBeGreaterThanOrEqual(44);
     expect(arrowBox.height).toBeGreaterThanOrEqual(44);
     await next(page).tap();
@@ -216,8 +239,44 @@ test.describe('touch with reduced motion', () => {
     await expectChapter(page, 0);
     await page.keyboard.press('End');
     await expectChapter(page, 3);
+    expect(await flame(page).boundingBox()).toEqual(flameBox);
     await previous(page).tap();
     await expectChapter(page, 2);
+    expect(await flame(page).boundingBox()).toEqual(flameBox);
+  });
+
+  test('a narrow phone can tap the flame without motion or overlapping targets', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await start(page);
+    const root = page.locator('main');
+    const initial = await flame(page).boundingBox();
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 5000));
+    await flame(page).tap();
+    await expect(root).toContainClass('is-scene-burn');
+    await expect(root).not.toContainClass('is-burning');
+    await page.clock.fastForward(600);
+    await expect(root).not.toContainClass('is-scene-burn');
+    await page.clock.resume();
+    await expect(flame(page)).toBeEnabled();
+    await expectChapter(page, 0);
+    await next(page).tap();
+    await expectChapter(page, 1);
+    const box = (await flame(page).boundingBox())!;
+    expect(box).toEqual(initial);
+    const up = (await previous(page).boundingBox())!;
+    expect(up.x).toEqual(box.x);
+    expect(up.y + up.height).toBeLessThan(box.y);
+    expect(
+      await flame(page).evaluate(
+        (el) => el.getAnimations({ subtree: true }).length,
+      ),
+    ).toBe(0);
+    await page.keyboard.press('End');
+    await expectChapter(page, 3);
+    expect(await flame(page).boundingBox()).toEqual(initial);
   });
 
   test('a swipe navigates, a hold burns, and a tap shops', async ({ page }) => {
@@ -282,8 +341,111 @@ test('the text fallback keeps navigation and the shop available without WebGL', 
   });
   await start(page);
   await expect(page.locator('main')).toContainClass('is-fallback');
+  await flame(page).click();
+  await expect(page.locator('main')).toContainClass('is-scene-burn');
   await next(page).click();
   await expectChapter(page, 1);
+});
+
+test('a full burn cools down once and keyboard navigation interrupts the next one', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await start(page);
+  await page.clock.pauseAt(new Date(Date.now() + 10000));
+  const root = page.locator('main');
+  await flame(page).click();
+  await expect(root).toContainClass('is-scene-burn');
+  await page.clock.fastForward(550);
+  await expect(root).toContainClass('is-scene-burn');
+  await expect(root).toContainClass('is-burning');
+  await expect(page.locator('.edge-tape')).toContainClass('is-burn-hit');
+  expect(
+    await page.locator('#sceneBurn').evaluate((el: HTMLCanvasElement) =>
+      el
+        .getContext('2d')!
+        .getImageData(0, 0, el.width, el.height)
+        .data.some((v, i) => i % 4 === 3 && v > 0),
+    ),
+  ).toBe(true);
+  await page.clock.fastForward(1500);
+  await expect(root).toContainClass('is-scene-burn');
+  await expect(root).not.toContainClass('is-burning');
+  await page.clock.fastForward(1400);
+  await expect(root).not.toContainClass('is-scene-burn');
+  await expect(root).not.toContainClass('is-burning');
+  await expect(flame(page)).toBeEnabled();
+  await expectChapter(page, 0);
+  await page.keyboard.press('Enter');
+  await page.clock.fastForward(550);
+  await expect(root).toContainClass('is-burning');
+  await page.mouse.move(400, 250);
+  await page.mouse.down();
+  await expect(root).not.toContainClass('is-scene-burn');
+  await expect(root).toContainClass('is-burning');
+  await page.mouse.up();
+  await expect(root).not.toContainClass('is-burning');
+
+  await flame(page).press('Space');
+  await page.clock.fastForward(550);
+  await expect(root).toContainClass('is-burning');
+  await page.keyboard.press('ArrowDown');
+  await expect(root).not.toContainClass('is-scene-burn');
+  await expect(root).not.toContainClass('is-burning');
+  await expect(page.locator('.is-burn-hit')).toHaveCount(0);
+  await page.clock.resume();
+  await expectChapter(page, 1);
+});
+
+test('holding the flame repeats waves until release, even outside the button', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await start(page);
+  await page.clock.pauseAt(new Date(Date.now() + 10000));
+  const root = page.locator('main');
+  await flame(page).hover();
+  await page.mouse.down();
+  await expect(root).toContainClass('is-scene-burn');
+  await page.mouse.move(240, 200);
+  // Compare the hot edge at the same age, ignoring the previous wave's smoke.
+  const hotEdge = () =>
+    page.locator('#sceneBurn').evaluate((canvas: HTMLCanvasElement) => {
+      const { width, height } = canvas;
+      const { data } = canvas
+        .getContext('2d')!
+        .getImageData(0, 0, width, height);
+      const samples = [];
+      for (let i = 0; i < data.length; i += 4 * 31)
+        samples.push(data[i] > 180 && data[i + 3] > 100);
+      return samples;
+    });
+  await page.clock.fastForward(650);
+  await expect(root).toContainClass('is-burning');
+  const first = await hotEdge();
+  await page.clock.fastForward(950);
+  await expect(root).not.toContainClass('is-burning');
+  await page.clock.fastForward(450);
+  await page.clock.fastForward(650);
+  await expect(root).toContainClass('is-burning');
+  const second = await hotEdge();
+  const changed = first.filter((sample, i) => sample !== second[i]);
+  expect(changed.length).toBeGreaterThan(first.length * 0.04);
+  await page.mouse.up();
+  await page.clock.fastForward(1900);
+  await expect(root).toContainClass('is-scene-burn');
+  await expect(root).not.toContainClass('is-burning');
+  await page.clock.fastForward(950);
+  await expect(root).not.toContainClass('is-scene-burn');
+  await expectChapter(page, 0);
+  await flame(page).focus();
+  await page.keyboard.down('Space');
+  await page.clock.fastForward(2050);
+  await page.clock.fastForward(650);
+  await expect(root).toContainClass('is-burning');
+  await page.keyboard.up('Space');
+  await page.clock.fastForward(3400);
+  await expect(root).not.toContainClass('is-scene-burn');
 });
 
 test('startup never schedules a GSAP tween without targets', async ({

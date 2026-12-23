@@ -1,4 +1,5 @@
 ---
+import BurnButton from '../components/BurnButton.astro';
 import ChapterArrows from '../components/ChapterArrows.astro';
 import ChapterProgress from '../components/ChapterProgress.astro';
 import SceneBackdrop from '../components/SceneBackdrop.astro';
@@ -19,6 +20,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <canvas id="scene" aria-hidden="true"></canvas>
     <canvas id="smokeCanvas" aria-hidden="true"></canvas>
 
+    <canvas id="sceneBurn" aria-hidden="true"></canvas>
     <SceneOverlay />
 
     <ShopLink />
@@ -26,6 +28,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="story">
       <ChapterProgress />
       <div class="scene-controls">
+        <BurnButton />
         <ChapterArrows />
       </div>
 

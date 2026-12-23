@@ -10,7 +10,7 @@
   content: '';
   position: absolute;
   inset: auto -48px -48px;
-  height: calc(var(--arrow-size) + 96px);
+  height: calc(2 * var(--arrow-size) + 102px);
   background: radial-gradient(
     closest-side,
     rgb(0 4 1 / 82%),
@@ -51,9 +51,10 @@
   visibility: hidden;
 }
 
+/* Reserve the middle row for the flame even at the ends of the story. */
 .chapter-arrows {
   display: grid;
-  grid-template-rows: repeat(2, var(--arrow-size));
+  grid-template-rows: repeat(3, var(--arrow-size));
   gap: 6px;
 }
 
