@@ -65,6 +65,26 @@ test('WebGL loads and the shop stays available through every chapter', async ({
   await expectChapter(page, 0);
 });
 
+test('low quality runs background animations only for the visible chapters', async ({
+  page,
+}) => {
+  // Start at medium so adaptive quality can only move toward low.
+  await page.setViewportSize({ width: 680, height: 520 });
+  await start(page);
+  // Exercise the CSS policy independently of the device's measured frame rate.
+  await page.locator('main').evaluate((root) => {
+    root.dataset.quality = 'low';
+  });
+  const intro = page.locator('.bio-smear').first();
+  const tunnel = page.locator('.signal-tunnel').first();
+  await expect(intro).toHaveCSS('animation-play-state', 'running');
+  await expect(tunnel).toHaveCSS('animation-play-state', 'paused');
+  await page.keyboard.press('ArrowDown');
+  await expectChapter(page, 1);
+  await expect(intro).toHaveCSS('animation-play-state', 'paused');
+  await expect(tunnel).toHaveCSS('animation-play-state', 'running');
+});
+
 test('a motion preference change during wheel navigation settles on one chapter', async ({
   page,
 }) => {

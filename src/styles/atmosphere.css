@@ -329,6 +329,20 @@
   transform: scale(1);
 }
 
+/* Both chapters stay interactive through a crossfade. Pause their background
+   effects only once the outgoing chapter becomes inert. */
+#experience[data-quality='low']:has(.chapter[data-index='0'][inert]) .bio-smear,
+#experience[data-quality='low']:has(.chapter[data-index='1'][inert])
+  .signal-tunnel,
+#experience[data-quality='low']:has(.chapter[data-index='1'][inert])
+  .signal-tear,
+#experience[data-quality='low']:has(.chapter[data-index='2'][inert])
+  .warning-ring,
+#experience[data-quality='low']:has(.chapter[data-index='3'][inert])
+  .attic-portal {
+  animation-play-state: paused;
+}
+
 .bio-smear {
   position: absolute;
   width: clamp(15rem, 32vw, 34rem);

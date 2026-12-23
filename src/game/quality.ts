@@ -13,7 +13,6 @@ export type QualityTier = {
   finaleFragments: number;
   finaleDrops: number;
   finaleSnow: number;
-  expensiveCssEffects: boolean;
 };
 
 export const QUALITY_TIERS: Record<QualityTierName, QualityTier> = {
@@ -29,7 +28,6 @@ export const QUALITY_TIERS: Record<QualityTierName, QualityTier> = {
     finaleFragments: 360,
     finaleDrops: 80,
     finaleSnow: 220,
-    expensiveCssEffects: true,
   },
   medium: {
     name: 'medium',
@@ -43,7 +41,6 @@ export const QUALITY_TIERS: Record<QualityTierName, QualityTier> = {
     finaleFragments: 220,
     finaleDrops: 44,
     finaleSnow: 120,
-    expensiveCssEffects: true,
   },
   low: {
     name: 'low',
@@ -57,7 +54,6 @@ export const QUALITY_TIERS: Record<QualityTierName, QualityTier> = {
     finaleFragments: 104,
     finaleDrops: 24,
     finaleSnow: 64,
-    expensiveCssEffects: false,
   },
 };
 
