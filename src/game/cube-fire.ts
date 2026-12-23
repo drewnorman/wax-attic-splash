@@ -18,6 +18,7 @@ export const createCubeFireEmitter = (modelGroup: THREE.Group) => {
   });
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
+  points.visible = false;
   modelGroup.add(points);
   const particles = Array.from({ length: capacity }, () => ({
     age: 1,
@@ -32,10 +33,14 @@ export const createCubeFireEmitter = (modelGroup: THREE.Group) => {
   let active = false;
   let pressure = 0.7;
   let reducedMotion = false;
+  let qualityLimit = capacity;
   let limit = capacity;
+  // Keep aging existing particles even if a resize lowers the draw limit.
+  let liveEnd = 0;
 
   const emit = (smoke: boolean) => {
     const index = cursor++ % limit;
+    liveEnd = Math.max(liveEnd, index + 1);
     const particle = particles[index];
     const face = Math.floor(Math.random() * 6);
     const axis = Math.floor(face / 2);
@@ -66,33 +71,21 @@ export const createCubeFireEmitter = (modelGroup: THREE.Group) => {
       : 1.1 + Math.random() * 1.6;
   };
   const update = (delta: number, intensity: number, cubeVisible: boolean) => {
-    let hasLiveParticles = false;
-    for (let index = 0; index < limit; index += 1) {
-      if (particles[index].age < particles[index].life) {
-        hasLiveParticles = true;
-        break;
-      }
-    }
-    if ((!active || reducedMotion || !cubeVisible) && !hasLiveParticles) {
-      points.visible = false;
-      return;
-    }
-    points.visible = cubeVisible && !reducedMotion;
-    let changed = false;
     if (active && !reducedMotion && cubeVisible) {
       accumulator += delta * (70 + pressure * 150) * intensity;
       while (accumulator >= 1) {
         emit(false);
-        changed = true;
         if (Math.random() < 0.72) emit(true);
         accumulator -= 1;
       }
     }
-    for (let index = 0; index < limit; index += 1) {
+    if (!liveEnd) return;
+    let nextLiveEnd = 0;
+    for (let index = 0; index < liveEnd; index += 1) {
       const particle = particles[index];
       if (particle.age >= particle.life) continue;
-      changed = true;
       particle.age += delta;
+      if (particle.age < particle.life) nextLiveEnd = index + 1;
       const offset = index * 3;
       positions[offset] += particle.velocity.x * delta;
       positions[offset + 1] += particle.velocity.y * delta;
@@ -111,13 +104,13 @@ export const createCubeFireEmitter = (modelGroup: THREE.Group) => {
         colors[offset + 2] = 0.08 * fade;
       }
     }
-    if (changed) {
-      geometry.attributes.position.needsUpdate = true;
-      geometry.attributes.color.needsUpdate = true;
-    }
+    liveEnd = nextLiveEnd;
+    points.visible = liveEnd > 0 && cubeVisible && !reducedMotion;
+    geometry.attributes.position.needsUpdate = true;
+    geometry.attributes.color.needsUpdate = true;
   };
   const resize = () => {
-    limit = window.innerWidth < 720 ? 120 : capacity;
+    limit = Math.min(qualityLimit, window.innerWidth < 720 ? 120 : capacity);
     points.geometry.setDrawRange(0, limit);
   };
   resize();
@@ -133,8 +126,8 @@ export const createCubeFireEmitter = (modelGroup: THREE.Group) => {
       if (next) active = false;
     },
     setQuality: (tier: QualityTier) => {
-      limit = tier.fireParticles;
-      points.geometry.setDrawRange(0, limit);
+      qualityLimit = tier.fireParticles;
+      resize();
     },
     dispose: () => {
       geometry.dispose();

@@ -134,10 +134,16 @@ export const createRenderInteraction = (
       -(clientY / window.innerHeight) * 2 + 1,
     );
     burnRaycaster.setFromCamera(burnPointer, camera);
-    cubeHeatTarget = burnRaycaster.intersectObject(cubeMesh, false).length
-      ? 1
-      : 0;
-    headHeatTarget = burnRaycaster.intersectObjects(headVariants, true).length
+    // Three's raycaster includes hidden meshes, even during a crossfade.
+    cubeHeatTarget =
+      cubeMesh.visible && burnRaycaster.intersectObject(cubeMesh, false).length
+        ? 1
+        : 0;
+    headHeatTarget = headVariants.some(
+      (variant) =>
+        variant.visible &&
+        burnRaycaster.intersectObject(variant, true).length > 0,
+    )
       ? 1
       : 0;
     scene.finalEffects?.setBurnPoint(burnRaycaster);

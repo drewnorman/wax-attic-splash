@@ -131,9 +131,11 @@ export const createDepthField = (scene: THREE.Scene, state: ChapterState) => {
   let lastColorPhase = Number.NaN;
 
   const update = (time: number) => {
-    const signature = `${state.fieldForm.toFixed(4)}:${state.fieldOpacity.toFixed(4)}:${state.colorPhase.toFixed(4)}:${group.position.x.toFixed(3)}:${group.position.y.toFixed(3)}:${quality.name}`;
-    if (!dirty && state.fieldMotion === 0 && signature === lastSignature)
-      return;
+    const signature =
+      state.fieldMotion === 0
+        ? `${state.fieldForm.toFixed(4)}:${state.fieldOpacity.toFixed(4)}:${state.colorPhase.toFixed(4)}:${group.position.x.toFixed(3)}:${group.position.y.toFixed(3)}:${quality.name}`
+        : '';
+    if (!dirty && signature && signature === lastSignature) return;
     dirty = false;
     lastSignature = signature;
     const lower = Math.floor(state.fieldForm);
@@ -246,6 +248,7 @@ export const createDepthField = (scene: THREE.Scene, state: ChapterState) => {
     },
     dispose: () => {
       scene.remove(group);
+      field.dispose();
       geometry.dispose();
       material.dispose();
       lineGeometry.dispose();

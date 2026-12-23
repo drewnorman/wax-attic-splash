@@ -88,7 +88,7 @@ export const createSceneFrame = (
       finalEffects?.update(delta * ambient.timeScale) ?? 0;
     updateShowcase(time, !reducedMotion && !!finalEffects?.canShowcase());
 
-    if (skull) {
+    if (skull?.variant.visible) {
       const { variant, basePosition, baseRotation } = skull;
       const motion = finalEffects?.isActive() && !reducedMotion ? 1 : 0;
       variant.position.set(
