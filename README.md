@@ -86,8 +86,32 @@ fix(infra): correct Firebase CNAME output
 ```
 
 `yarn install` configures a Git `commit-msg` hook that checks messages locally.
-GitHub Actions also checks every pull request commit and title, and the
-`commitlint` check is required before merging to `master`.
+GitHub requires both `test` and `commitlint` on an up-to-date branch before
+merging to `master`.
+
+## Merging pull requests
+
+Use an authenticated GitHub CLI (`gh`) and the installed project dependencies.
+Replace `11` with the open PR number. Run the dry run first to see the exact
+message and head revision without merging.
+
+```sh
+just merge 11 --dry-run
+just merge 11
+```
+
+The helper checks that the PR targets `master`, is ready to merge, and has
+passed its checks, including Firebase Preview for same-repository PRs.
+It runs Commitlint on the PR title with ` (#11)` appended and defaults to an
+empty body. To include a body, add `--body-file path/to/body.txt` to both
+commands. Keep each line within 100 characters.
+
+Each invocation reads the current PR. The merge request requires the exact
+head revision checked in that invocation and preserves the individual commits.
+After GitHub merges, the helper verifies the parents and message and waits
+up to ten minutes for CI, Commitlint, and Release Please on the merge commit.
+If a check fails after the merge, inspect that run before taking further action.
+The helper leaves the local checkout and release tags alone.
 
 ## Firebase Hosting
 

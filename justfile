@@ -24,6 +24,11 @@ local-logs:
 commitlint range="HEAD~1..HEAD":
   yarn commitlint --from {{range}}
 
+# Validate and merge a green PR, or preview with --dry-run
+[positional-arguments]
+merge pr *options:
+  @node scripts/merge.mjs "$@"
+
 tofu-fmt:
   tofu fmt -recursive terraform
 
