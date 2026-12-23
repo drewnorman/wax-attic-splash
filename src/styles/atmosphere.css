@@ -79,6 +79,12 @@
   opacity: 0.15;
 }
 
+#experience:not(.is-fallback) .motif-scene--pressing {
+  background:
+    radial-gradient(ellipse 16vh 12vh at 48% 52%, #69dd2a42, transparent),
+    radial-gradient(ellipse 11vh 19vh at 53% 46%, #10a52138, transparent);
+}
+
 .motif-scene--lag::after {
   background-image: none;
   opacity: 0.22;

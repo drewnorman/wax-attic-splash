@@ -154,9 +154,11 @@ export const createSceneFrame = (
     const basePerspective = Math.tan(THREE.MathUtils.degToRad(38 / 2)) * 7;
     const currentPerspective =
       Math.tan(THREE.MathUtils.degToRad(state.cameraFov / 2)) * state.cameraZ;
+    // Fade the larger opening scale out with the chapter, including direct jumps.
+    const wide = THREE.MathUtils.smoothstep(camera.aspect, 1, 1.5);
     modelGroup.scale.setScalar(
       ((viewportScale * currentPerspective) / basePerspective) *
-        state.modelScale,
+        (state.modelScale + wide * state.wideScaleBoost),
     );
     effectsGroup.position.copy(modelGroup.position);
     effectsGroup.scale.copy(modelGroup.scale);
