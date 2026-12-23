@@ -6,14 +6,12 @@
 ### Features
 
 * add a fixed flame control for full-scene burn waves ([caa1ced](https://github.com/drewnorman/wax-attic-splash/commit/caa1ceddf4b49b2f2ef4933d2f402390f1c8cec8))
-* add painted chapter controls and full-scene burn waves ([#17](https://github.com/drewnorman/wax-attic-splash/issues/17)) ([960b5f0](https://github.com/drewnorman/wax-attic-splash/commit/960b5f0d279ec2fe8f93359553544f48f11b8530))
 * replace the scroll cue with painted chapter arrows ([d7b3f1c](https://github.com/drewnorman/wax-attic-splash/commit/d7b3f1c406753dfabaec7616265bff6400c2ffdb))
 
 
 ### Bug Fixes
 
 * fade cube fire particles to transparent as they expire ([e25b2ca](https://github.com/drewnorman/wax-attic-splash/commit/e25b2cacc67280987d228f9b5ce9ab46fd713b42))
-* hyphenate one-of-one consistently across chapter copy ([ea718f0](https://github.com/drewnorman/wax-attic-splash/commit/ea718f0018ec2d786b68e52578e04fb888d10f5b))
 * hyphenate one-of-one consistently across chapter copy ([#16](https://github.com/drewnorman/wax-attic-splash/issues/16)) ([30591aa](https://github.com/drewnorman/wax-attic-splash/commit/30591aa698ff6b0bca763e3bed61c53f95f7826a))
 * include the shop link in every full-scene burn wave ([aa37170](https://github.com/drewnorman/wax-attic-splash/commit/aa37170d6a2601614e40e821a369d43708c719ff))
 
