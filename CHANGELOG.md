@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/drewnorman/wax-attic-splash/compare/v0.4.0...v0.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep merge summaries out of release notes without losing version bumps ([1452fec](https://github.com/drewnorman/wax-attic-splash/commit/1452fec6093345f2d7ea4e29e5397d3827b48cc2))
+
 ## [0.4.0](https://github.com/drewnorman/wax-attic-splash/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
