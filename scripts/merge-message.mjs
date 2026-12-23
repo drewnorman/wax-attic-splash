@@ -48,3 +48,14 @@ export function checkMergeMessage(title, number, readCommits, body = '') {
   lint(message);
   return { subject, message };
 }
+
+if (import.meta.main) {
+  const { PR_TITLE, PR_NUMBER, BASE_SHA, HEAD_SHA } = process.env;
+  checkMergeMessage(PR_TITLE, PR_NUMBER, () =>
+    execFileSync(
+      'git',
+      ['log', '--no-merges', '-z', '--format=%B', `${BASE_SHA}..${HEAD_SHA}`],
+      { encoding: 'utf8' },
+    ).split('\0'),
+  );
+}
