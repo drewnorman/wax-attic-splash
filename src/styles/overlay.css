@@ -153,22 +153,25 @@
   opacity: 0.52;
   transition:
     opacity 700ms ease,
-    background-color 700ms ease,
-    transform 900ms ease;
+    background-color 700ms ease;
 }
 
 .edge-tape__track {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: tape-ticker 9s linear infinite;
+  animation: tape-ticker 16s linear 1s infinite paused;
+}
+
+.is-introduced .edge-tape__track {
+  animation-play-state: running;
 }
 
 .edge-tape__track span {
   display: block;
   flex: none;
   box-sizing: border-box;
-  padding-right: 0.8em;
+  padding-left: 0.8em;
 }
 
 .edge-tape--left {
@@ -205,13 +208,12 @@
 @media screen and (width <= 720px) {
   .edge-tape {
     width: auto;
-    opacity: 0.36;
   }
 
   .edge-tape--left {
     top: calc(var(--shop-top) + var(--shop-height) / 2 - 12px);
-    right: calc(var(--shop-right) + var(--shop-width) + 0.5rem);
-    left: -1.25rem;
+    right: calc(var(--shop-width) + 2 * var(--shop-right));
+    left: 0;
     transform: none;
   }
 }
