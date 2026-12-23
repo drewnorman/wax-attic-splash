@@ -92,7 +92,7 @@
 }
 
 .motif-scene--attic::after {
-  background-image: none;
+  background-image: var(--attic-texture, none);
   opacity: 0.22;
   animation-duration: 5.1s;
 }
@@ -105,8 +105,8 @@
   background-image: url('../assets/media/grunge-darkness.webp');
 }
 
-#experience.assets-chapter-3 .motif-scene--attic::after {
-  background-image: url('../assets/media/grunge-attic.webp');
+#experience.assets-chapter-3 .motif-scene--attic {
+  --attic-texture: url('../assets/media/grunge-attic.webp');
 }
 
 #experience[data-chapter='0'] .motif-scene--pressing,
@@ -395,7 +395,7 @@
   width: clamp(18rem, 34vw, 37rem);
   aspect-ratio: 1;
   background:
-    url('../assets/media/grunge-attic.webp') center / cover,
+    var(--attic-texture, none) center / cover,
     conic-gradient(from 28deg, #633b70, #345f3b, #9b7d78, #633b70);
   border-radius: 44% 56% 63% 37% / 52% 37% 63% 48%;
   clip-path: polygon(

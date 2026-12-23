@@ -257,32 +257,53 @@ test('an unavailable video does not hide the hand-mutated background', async ({
   await page.route('**/skull-banner*.mp4', (route) => route.abort());
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page);
+  const artwork = page.waitForResponse('**/grunge-darkness*.webp');
   await page.keyboard.press('ArrowDown');
   await expectChapter(page, 1);
+  expect((await artwork).ok()).toBe(true);
   await page.keyboard.press('ArrowDown');
   await expectChapter(page, 2);
-  await expect(page.locator('main')).toContainClass('assets-chapter-2');
+  await expect
+    .poll(() =>
+      page
+        .locator('.motif-scene--darkness')
+        .evaluate(
+          (scene) => getComputedStyle(scene, '::after').backgroundImage,
+        ),
+    )
+    .toMatch(/grunge-darkness.*\.webp/);
 });
 
-test('Hand-Mutated prefetches the finale model exactly once', async ({
+test('Hand-Mutated prefetches the finale model and artwork exactly once', async ({
   page,
 }) => {
   let requests = 0;
-  await page.route('**/trimmed-head-v1*.bin', (route) => {
-    requests += 1;
-    return route.continue();
+  let atticRequests = 0;
+  page.on('request', (request) => {
+    const url = request.url();
+    if (url.includes('grunge-attic')) atticRequests += 1;
+    if (url.includes('trimmed-head-v1')) requests += 1;
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page);
   await page.keyboard.press('ArrowDown');
   await expectChapter(page, 1);
   expect(requests).toBe(0);
+  expect(atticRequests).toBe(0);
+  const artwork = page.waitForResponse('**/grunge-attic*.webp');
   await page.keyboard.press('ArrowDown');
   await expectChapter(page, 2);
   await expect.poll(() => requests).toBe(1);
+  expect((await artwork).ok()).toBe(true);
+  await expect(page.locator('.attic-mold')).toHaveCSS(
+    'background-image',
+    /grunge-attic.*\.webp/,
+  );
+  expect(atticRequests).toBe(1);
   await page.keyboard.press('End');
   await expectChapter(page, 3);
   expect(requests).toBe(1);
+  expect(atticRequests).toBe(1);
 });
 
 test('a stalled finale model never blocks a direct jump or a return visit', async ({

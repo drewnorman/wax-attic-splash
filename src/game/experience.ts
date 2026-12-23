@@ -75,9 +75,8 @@ const createExperience = async () => {
       rendererController?.setChapter(nextIndex);
       if (nextIndex >= 2) void rendererController?.preloadFinale();
       chapterAssets.setActiveChapter(nextIndex);
-      void chapterAssets.preloadChapter(
-        Math.min(chapters.length - 1, nextIndex + 1),
-      );
+      if (nextIndex + 1 < chapters.length)
+        chapterAssets.preloadChapter(nextIndex + 1);
       overlayController.invalidate();
     },
     onComplete: () => gestures.resume(),
@@ -142,7 +141,7 @@ const createExperience = async () => {
   });
   await bootLoader.finish();
   root.classList.add('is-introduced');
-  void chapterAssets.preloadChapter(1);
+  chapterAssets.preloadChapter(1);
   const destroy = () => {
     transitions.destroy();
     gestures.destroy();
