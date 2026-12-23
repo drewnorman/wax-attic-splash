@@ -1,8 +1,6 @@
 <h1 align="center">Wax Attic Splash</h1>
 
-<div align="center">
-    An interactive introduction to the one-of-one clothing at <a href="https://waxattic.com/">Wax Attic</a>.
-</div>
+An interactive introduction to the one-of-one clothing at [Wax Attic](https://waxattic.com/).
 
 Scroll, swipe, or use the chapter controls to watch a cube morph into a
 human head across four chapters. Drag or press and hold to burn through the
