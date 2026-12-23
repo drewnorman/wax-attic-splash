@@ -1,8 +1,9 @@
 ---
+import BurnButton from '../components/BurnButton.astro';
+import ChapterArrows from '../components/ChapterArrows.astro';
 import ChapterProgress from '../components/ChapterProgress.astro';
 import SceneBackdrop from '../components/SceneBackdrop.astro';
 import SceneOverlay from '../components/SceneOverlay.astro';
-import ScrollCue from '../components/ScrollCue.astro';
 import ShopLink from '../components/ShopLink.astro';
 import SlimeLoader from '../components/SlimeLoader.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -19,12 +20,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <canvas id="scene" aria-hidden="true"></canvas>
     <canvas id="smokeCanvas" aria-hidden="true"></canvas>
 
+    <canvas id="sceneBurn" aria-hidden="true"></canvas>
     <SceneOverlay />
 
     <ShopLink />
 
     <div class="story">
       <ChapterProgress />
+      <div class="scene-controls">
+        <BurnButton />
+        <ChapterArrows />
+      </div>
 
       <section
         id="chapter-0"
@@ -35,7 +41,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <h1 id="chapter-0-title" class="visually-hidden">
           Wax Attic — One-of-one clothing
         </h1>
-        <ScrollCue />
       </section>
 
       <section

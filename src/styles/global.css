@@ -4,9 +4,10 @@
 @import url('./atmosphere.css');
 @import url('./paint.css');
 @import url('./story.css');
-@import url('./scroll-cue.css');
 @import url('./shop.css');
 @import url('./progress.css');
+@import url('./chapter-arrows.css');
+@import url('./burn-button.css');
 @import url('./interface.css');
 @import url('./loader.css');
 @import url('./reduced-motion.css');

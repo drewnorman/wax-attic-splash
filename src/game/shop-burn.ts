@@ -46,6 +46,16 @@ export const createShopBurn = (canvas: HTMLCanvasElement | null) => {
     active = true;
   };
 
+  const ignite = () => {
+    const now = performance.now();
+    // Burn the entire tape, letting the top edge stay hot a little longer.
+    for (let i = 0; i < expires.length; i++) {
+      const row = Math.floor(i / width) / height;
+      expires[i] = now + SHOP_BURN_MS * (1 - row * 0.2 - grain[i] * 0.24);
+    }
+    active = true;
+  };
+
   const render = (now: number) => {
     if (!active) return;
     const tick = Math.floor(now / 55);
@@ -74,5 +84,5 @@ export const createShopBurn = (canvas: HTMLCanvasElement | null) => {
     context.clearRect(0, 0, width, height);
   };
 
-  return { add, render, clear };
+  return { add, ignite, render, clear };
 };

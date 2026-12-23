@@ -182,6 +182,15 @@ export const createRenderInteraction = (
     cubeFire.setBurning(active, pressure);
   };
 
+  const setSceneBurning = (active: boolean) => {
+    setBurning(active, 1);
+    if (active) {
+      cubeHeatTarget = 1;
+      headHeatTarget = 1;
+      scene.finalEffects?.setBurning(true);
+    }
+  };
+
   const dispose = () => {
     gsap.killTweensOf(interaction);
     gsap.killTweensOf(ambient);
@@ -194,6 +203,7 @@ export const createRenderInteraction = (
     setBurnPoint,
     setSlowMotion,
     setBurning,
+    setSceneBurning,
     dispose,
   };
 };

@@ -112,6 +112,7 @@ export const createRenderer = async (
     resetPointer: controls.resetPointer,
     setSlowMotion: controls.setSlowMotion,
     setBurning: controls.setBurning,
+    setSceneBurning: controls.setSceneBurning,
     setBurnPoint: controls.setBurnPoint,
     setChapter,
     setReducedMotion,

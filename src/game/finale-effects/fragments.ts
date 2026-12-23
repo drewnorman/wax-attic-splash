@@ -221,7 +221,7 @@ export const createFragments = (
           : 0;
     },
     setBurning: (burning: boolean) => {
-      if (!burning) fragmentBurnTarget = 0;
+      fragmentBurnTarget = burning ? 1 : 0;
     },
     setTexture: (texture: THREE.Texture) => {
       fragmentMaterial.map = texture;

@@ -32,13 +32,6 @@
     animation: none;
   }
 
-  #experience.is-introduced .scroll-cue {
-    opacity: 1;
-    transform: none;
-    clip-path: none;
-    animation: none;
-  }
-
   .paint-mask,
   .paint-mask::after,
   .paint-atmosphere__layer,

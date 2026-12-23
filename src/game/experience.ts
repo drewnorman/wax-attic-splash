@@ -97,6 +97,7 @@ const createExperience = async () => {
   };
   const onVisibilityChange = () => {
     if (document.hidden) {
+      gestures.cancelSceneBurn();
       overlayController.pause();
       burnController.pause();
       ambientTimelines.forEach((timeline) => {
@@ -113,6 +114,7 @@ const createExperience = async () => {
     chapterAssets.syncVideoPlayback();
   };
   const syncMotionPreference = () => {
+    gestures.cancelSceneBurn();
     const reduced = motionPreference.matches;
     quality = selectInitialQuality(reduced);
     root.dataset.quality = quality.name;

@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { Observer } from 'gsap/Observer';
 import type { createBurnLayer } from './canvas-effects';
 import type { createRenderer } from './renderer';
+import { createSceneBurn } from './scene-burn';
 import { SHOP_BURN_MS } from './shop-burn';
 import type { Point, TouchOrigin } from './state';
 
@@ -39,6 +40,7 @@ export const createGestureControls = (
 ) => {
   const listeners = new AbortController();
   const { signal } = listeners;
+  const sceneBurn = createSceneBurn(root, renderer, burnController.shopBurn);
   let gesture: Gesture | null = null;
   let touchHoldTimer: number | undefined;
   let suppressControlClick = false;
@@ -99,7 +101,7 @@ export const createGestureControls = (
     Boolean(target.closest('a, button, input, select, textarea'));
   const isBurnableControlTarget = (target: EventTarget | null) =>
     target instanceof Element &&
-    Boolean(target.closest('.stage-progress, .scroll-cue'));
+    Boolean(target.closest('.stage-progress, .chapter-arrow'));
   const burnAt = (clientX: number, clientY: number, pressure = 0.7) => {
     if (
       lastBurnPoint &&
@@ -151,6 +153,7 @@ export const createGestureControls = (
 
   const startBurn = (event: PointerEvent) => {
     if (!gesture || gesture.pointerId !== event.pointerId) return;
+    sceneBurn.cancel();
     gesture.phase = 'burn';
     if (event.pointerType === 'touch') pauseObservers();
     root.setPointerCapture(event.pointerId);
@@ -270,7 +273,9 @@ export const createGestureControls = (
     // Keep Space native on buttons while allowing chapter shortcuts after Tab.
     if (
       isInteractiveTarget(event.target) &&
-      (event.key === ' ' || !isBurnableControlTarget(event.target))
+      (event.key === ' ' ||
+        (!isBurnableControlTarget(event.target) &&
+          event.target !== sceneBurn.button))
     )
       return;
     if (['ArrowDown', 'PageDown', ' '].includes(event.key)) {
@@ -313,6 +318,56 @@ export const createGestureControls = (
     },
     { capture: true, signal },
   );
+  const ignite = (input?: number | string) => {
+    if (suspended || gesture || !root.classList.contains('is-introduced'))
+      return;
+    // A cooling drag must not clear the new wave's heat halfway through.
+    if (!root.classList.contains('is-scene-burn')) clearBurnHits();
+    sceneBurn.ignite(isReducedMotion(), input);
+  };
+  const flame = sceneBurn.button;
+  flame?.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.isPrimary && event.button === 0) ignite(event.pointerId);
+    },
+    { signal },
+  );
+  const releaseFlame = (event: PointerEvent) =>
+    sceneBurn.release(event.pointerId);
+  flame?.addEventListener('pointerup', releaseFlame, { signal });
+  flame?.addEventListener('pointercancel', releaseFlame, { signal });
+  flame?.addEventListener('lostpointercapture', releaseFlame, { signal });
+  flame?.addEventListener('contextmenu', preventNativeDrag, { signal });
+  flame?.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== ' ' && event.key !== 'Enter') return;
+      event.preventDefault();
+      if (!event.repeat) ignite(event.key);
+    },
+    { signal },
+  );
+  flame?.addEventListener('keyup', (event) => sceneBurn.release(event.key), {
+    signal,
+  });
+  flame?.addEventListener(
+    'blur',
+    () => {
+      sceneBurn.release(' ');
+      sceneBurn.release('Enter');
+    },
+    { signal },
+  );
+  // Assistive technology can activate the button without a preceding press.
+  flame?.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail === 0) ignite();
+    },
+    { signal },
+  );
+  window.addEventListener('blur', sceneBurn.cancel, { signal });
   window.addEventListener('keydown', onKeyDown, { signal });
   window.addEventListener('blur', releaseGesture, { signal });
   root.addEventListener('pointermove', onPointerMove, { signal });
@@ -334,7 +389,9 @@ export const createGestureControls = (
   root.addEventListener('contextmenu', preventTouchCallout, { signal });
 
   return {
+    cancelSceneBurn: sceneBurn.cancel,
     suspend: () => {
+      sceneBurn.cancel();
       suspended = true;
       pauseObservers();
       clearBurnHits();
@@ -344,6 +401,7 @@ export const createGestureControls = (
       resumeObservers();
     },
     destroy: () => {
+      sceneBurn.cancel();
       suspended = true;
       listeners.abort();
       releaseGesture();

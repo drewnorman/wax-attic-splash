@@ -1,0 +1,61 @@
+.burn-button {
+  --label-color: #ffb349;
+  --nudge: -2px;
+  --period: 3.7s;
+  --lag: 50ms;
+  --start: 0ms;
+  --duration: 420ms;
+  --cut: inset(100% 0 0);
+
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #ff9f12;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.burn-button svg {
+  transform-origin: 50% 90%;
+  filter: drop-shadow(-2px 0 #ff185b) drop-shadow(2px 2px #030504);
+}
+
+.burn-button:focus-visible {
+  outline: 2px solid #fff1c4;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-black);
+}
+
+@media (hover: hover) {
+  .burn-button:hover {
+    color: #ffd25a;
+  }
+}
+
+.is-scene-burn .burn-button,
+.burn-button:focus-visible {
+  color: #fff6b2;
+}
+
+.is-scene-burn .burn-button .control-label {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-scene-burn .burn-button svg {
+    animation: flame-ignite 480ms steps(3, end);
+  }
+}
+
+@keyframes flame-ignite {
+  25% {
+    transform: scale(1.2, 1.4);
+    filter: drop-shadow(-3px 0 #ff254a) drop-shadow(3px 2px #ff6b00);
+  }
+}

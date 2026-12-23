@@ -82,7 +82,7 @@
   position: absolute;
   z-index: 9;
   left: clamp(1.35rem, 5vw, 4.5rem);
-  bottom: max(clamp(1.35rem, 5vw, 4.5rem), env(safe-area-inset-bottom));
+  bottom: var(--chapter-bottom);
   width: clamp(10.5rem, 20vw, 15rem);
   height: clamp(2.25rem, 4.2vw, 3.2rem);
   opacity: 0;
@@ -213,7 +213,6 @@
 
   .stage-progress {
     left: var(--mobile-content-inset);
-    bottom: var(--mobile-edge-inset);
     width: min(12rem, calc(100vw - 5.6rem));
     height: 2.45rem;
   }

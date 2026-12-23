@@ -4,10 +4,10 @@ import type { QualityTier } from './quality';
 export const createCubeFireEmitter = (modelGroup: THREE.Group) => {
   const capacity = 280;
   const positions = new Float32Array(capacity * 3);
-  const colors = new Float32Array(capacity * 3);
+  const colors = new Float32Array(capacity * 4);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 4));
   const material = new THREE.PointsMaterial({
     size: 0.13,
     vertexColors: true,
@@ -94,15 +94,12 @@ export const createCubeFireEmitter = (modelGroup: THREE.Group) => {
         Math.exp(-delta * (particle.smoke ? 0.7 : 2.2)),
       );
       const fade = Math.max(0, 1 - particle.age / particle.life);
-      if (particle.smoke) {
-        colors[offset] = 0.18 * fade;
-        colors[offset + 1] = 0.2 * fade;
-        colors[offset + 2] = 0.18 * fade;
-      } else {
-        colors[offset] = fade;
-        colors[offset + 1] = (0.18 + fade * 0.72) * fade;
-        colors[offset + 2] = 0.08 * fade;
-      }
+      // On the transparent scene canvas, a spent particle must lose alpha too.
+      const color = index * 4;
+      colors[color] = particle.smoke ? 0.18 : 1;
+      colors[color + 1] = particle.smoke ? 0.2 : 0.18 + fade * 0.72;
+      colors[color + 2] = particle.smoke ? 0.18 : 0.08;
+      colors[color + 3] = fade;
     }
     liveEnd = nextLiveEnd;
     points.visible = liveEnd > 0 && cubeVisible && !reducedMotion;
