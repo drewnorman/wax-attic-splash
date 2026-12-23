@@ -1,0 +1,25 @@
+---
+import ShopLettering from './ShopLettering.astro';
+---
+
+<a
+  class="shop-link observer-ignore burn-reactive"
+  data-burn-target="shop"
+  href="https://waxattic.com/"
+>
+  <span class="shop-link__tape">
+    <canvas
+      class="shop-link__heat"
+      width="96"
+      height="32"
+      aria-hidden="true"
+    ></canvas>
+    <span class="shop-link__words">
+      <span class="shop-link__text">shop now</span>
+      <ShopLettering />
+    </span>
+    <span class="shop-link__arrow" aria-hidden="true">
+      &gt;
+    </span>
+  </span>
+</a>

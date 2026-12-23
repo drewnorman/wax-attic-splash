@@ -1,0 +1,47 @@
+---
+const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '⦿'];
+---
+
+<div class="stage-progress">
+  <p
+    class="stage-indicator burn-reactive"
+    data-burn-target="sigils"
+    aria-hidden="true"
+  >
+    {stageGlyphs.map((glyph) => (
+      <span>{glyph}</span>
+    ))}
+  </p>
+  <nav
+    class="progress observer-ignore"
+    aria-label="Story chapters"
+    aria-hidden="true"
+    inert
+  >
+    <button
+      class="progress__mark is-active"
+      type="button"
+      data-target="0"
+      aria-label="Introduction"
+      aria-current="step"
+    ></button>
+    <button
+      class="progress__mark"
+      type="button"
+      data-target="1"
+      aria-label="One of One"
+    ></button>
+    <button
+      class="progress__mark"
+      type="button"
+      data-target="2"
+      aria-label="Hand-mutated"
+    ></button>
+    <button
+      class="progress__mark"
+      type="button"
+      data-target="3"
+      aria-label="Made in a Wax Attic"
+    ></button>
+  </nav>
+</div>

@@ -1,10 +1,11 @@
 ---
+import ChapterProgress from '../components/ChapterProgress.astro';
+import SceneBackdrop from '../components/SceneBackdrop.astro';
+import SceneOverlay from '../components/SceneOverlay.astro';
+import ScrollCue from '../components/ScrollCue.astro';
+import ShopLink from '../components/ShopLink.astro';
 import SlimeLoader from '../components/SlimeLoader.astro';
-import ShopLettering from '../components/ShopLettering.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import skullBannerUrl from '../assets/media/skull-banner.mp4?url';
-
-const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '⦿'];
 ---
 
 <BaseLayout
@@ -12,163 +13,18 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
   description="One-of-one clothing, hand-mutated in a Wax Attic. Shop the collection."
 >
   <main id="experience" aria-label="Wax Attic evolution" data-chapter="0">
-    <div class="backdrop" inert>
-      <div class="backdrop__sludge"></div>
-      <div class="backdrop__motifs">
-        <div class="motif-scene motif-scene--pressing">
-          <div class="bio-smear bio-smear--left"></div>
-          <div class="bio-smear bio-smear--right"></div>
-          <div class="wax-wall">WAX WAX WAX WAX WAX WAX WAX WAX</div>
-        </div>
-        <div class="motif-scene motif-scene--lag">
-          <div class="signal-tunnel signal-tunnel--a"></div>
-          <div class="signal-tunnel signal-tunnel--b"></div>
-          <div class="signal-tunnel signal-tunnel--c"></div>
-          <div class="signal-tear signal-tear--a"></div>
-          <div class="signal-tear signal-tear--b"></div>
-        </div>
-        <div class="motif-scene motif-scene--darkness">
-          <video
-            class="skull-strip skull-strip--top ambient-video"
-            data-src={skullBannerUrl}
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="none"
-          ></video>
-          <video
-            class="skull-strip skull-strip--bottom ambient-video"
-            data-src={skullBannerUrl}
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="none"
-          ></video>
-          <div class="warning-ring">
-            ETERNAL · DARKNESS · ETERNAL · DARKNESS ·
-          </div>
-        </div>
-        <div class="motif-scene motif-scene--attic">
-          <div class="attic-portal">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-          <div class="attic-mold"></div>
-          <div class="attic-mark">
-            A WAX ATTIC
-            <br />
-            ORIGINAL
-          </div>
-        </div>
-      </div>
-      <div class="backdrop__grain"></div>
-    </div>
-
-    <div class="paint-atmosphere" aria-hidden="true">
-      <div class="paint-atmosphere__layer paint-atmosphere__layer--rear">
-        <i class="paint-mask paint-mask--dense"></i>
-        <i class="paint-mask paint-mask--scatter"></i>
-        <i class="paint-mask paint-mask--burst"></i>
-      </div>
-    </div>
+    <SceneBackdrop />
 
     <canvas id="burnCanvas" aria-hidden="true"></canvas>
     <canvas id="scene" aria-hidden="true"></canvas>
     <canvas id="smokeCanvas" aria-hidden="true"></canvas>
 
-    <div class="analog-overlay" aria-hidden="true">
-      <canvas id="overlayParticles"></canvas>
-      <div class="analog-overlay__scanlines"></div>
-      <div class="analog-overlay__roll"></div>
-      <div class="analog-overlay__rgb"></div>
-      <div class="analog-overlay__noise"></div>
-      <div class="analog-overlay__tear analog-overlay__tear--a"></div>
-      <div class="analog-overlay__tear analog-overlay__tear--b"></div>
-      <div class="analog-overlay__vignette"></div>
-    </div>
+    <SceneOverlay />
 
-    <div class="foreground-motifs" aria-hidden="true">
-      <div
-        class="edge-tape edge-tape--left burn-reactive"
-        data-burn-target="ticker"
-      >
-        <div class="edge-tape__track">
-          {Array.from({ length: 3 }, () => (
-            <span>WAX ATTIC · WAX ATTIC · WAX ATTIC ·</span>
-          ))}
-        </div>
-      </div>
-    </div>
-
-    <a
-      class="shop-link observer-ignore burn-reactive"
-      data-burn-target="shop"
-      href="https://waxattic.com/"
-    >
-      <span class="shop-link__tape">
-        <canvas
-          class="shop-link__heat"
-          width="96"
-          height="32"
-          aria-hidden="true"
-        ></canvas>
-        <span class="shop-link__words">
-          <span class="shop-link__text">shop now</span>
-          <ShopLettering />
-        </span>
-        <span class="shop-link__arrow" aria-hidden="true">
-          &gt;
-        </span>
-      </span>
-    </a>
+    <ShopLink />
 
     <div class="story" aria-live="polite">
-      <div class="stage-progress">
-        <p
-          class="stage-indicator burn-reactive"
-          data-burn-target="sigils"
-          aria-hidden="true"
-        >
-          {stageGlyphs.map((glyph) => (
-            <span>{glyph}</span>
-          ))}
-        </p>
-        <nav
-          class="progress observer-ignore"
-          aria-label="Story chapters"
-          aria-hidden="true"
-          inert
-        >
-          <button
-            class="progress__mark is-active"
-            type="button"
-            data-target="0"
-            aria-label="Introduction"
-            aria-current="step"
-          ></button>
-          <button
-            class="progress__mark"
-            type="button"
-            data-target="1"
-            aria-label="One of One"
-          ></button>
-          <button
-            class="progress__mark"
-            type="button"
-            data-target="2"
-            aria-label="Hand-mutated"
-          ></button>
-          <button
-            class="progress__mark"
-            type="button"
-            data-target="3"
-            aria-label="Made in a Wax Attic"
-          ></button>
-        </nav>
-      </div>
+      <ChapterProgress />
 
       <section
         class="chapter is-active"
@@ -178,21 +34,7 @@ const stageGlyphs = ['⟁', '◉', '⸸', '⌁', '⊗', '⧖', '☷', '⟡', '�
         <h1 id="chapter-0-title" class="visually-hidden">
           Wax Attic
         </h1>
-        <button
-          class="scroll-cue observer-ignore burn-reactive"
-          id="scrollCue"
-          type="button"
-          data-burn-target="title"
-        >
-          <span class="scroll-cue__copy scroll-cue__copy--non-touch">
-            scroll to mutate · drag to burn
-          </span>
-          <span class="scroll-cue__copy scroll-cue__copy--touch">
-            swipe up/down to mutate
-            <br />
-            hold + drag to burn
-          </span>
-        </button>
+        <ScrollCue />
       </section>
 
       <section
